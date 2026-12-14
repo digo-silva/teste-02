@@ -1,0 +1,70 @@
+# .github/workflows/finops-semanal.yml  (modelo; ajuste contas, roles e regiões)
+name: finops-semanal
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # segunda, 06:17 em São Paulo
+  workflow_dispatch: {}
+permissions:
+  id-token: write          # OIDC para assumir as roles de leitura
+  contents: write          # commit de historico/ e relatorios/
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        conta:
+          - {env: DEV,   role: "arn:aws:iam::111111111111:role/finops-leitura"}
+          - {env: HML,   role: "arn:aws:iam::222222222222:role/finops-leitura"}
+          - {env: PRD,   role: "arn:aws:iam::333333333333:role/finops-leitura"}
+          - {env: TOOLS, role: "arn:aws:iam::444444444444:role/finops-leitura"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install boto3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ matrix.conta.role }}
+          aws-region: us-east-1
+      - name: Confirmar a conta
+        run: aws sts get-caller-identity
+      - name: Coleta e regras
+        run: |
+          out=$(python3 skill/scripts/collect.py --ambiente ${{ matrix.conta.env }} --out finops-out \
+                --regions sa-east-1,us-east-1 --politica-tags config/politica-tags.json | grep output_dir= | cut -d= -f2)
+          python3 skill/scripts/analyze.py "$out" --expected-regions sa-east-1,us-east-1
+      - uses: actions/upload-artifact@v4
+        with: {name: "exec-${{ matrix.conta.env }}", path: finops-out, retention-days: 7}
+  historico:
+    needs: coleta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v4
+        with: {path: artefatos, pattern: "exec-*", merge-multiple: true}
+      - name: Histórico e relatório
+        run: |
+          runs=$(ls -d artefatos/*/*/ | sort)
+          python3 skill/scripts/ledger.py atualizar --historico historico/ledger.json --config config/ \
+                  --marcacoes historico/marcacoes/ --marcacoes relatorios/relatorio-finops.html $runs
+          mkdir -p relatorios
+          python3 skill/scripts/build_report.py $runs --config config/ --historico historico/ledger.json \
+                  --carry-from relatorios/relatorio-finops.html --out relatorios/relatorio-finops.html \
+                  --title "FinOps AWS" --subtitle "Produto Pagamentos"
+          if [ "$(date +%d)" -le 07 ]; then
+            mes=$(date -d "$(date +%Y-%m-01) -1 day" +%Y-%m)
+            mkdir -p "relatorios/$mes"
+            cp relatorios/relatorio-finops.html "relatorios/$mes/relatorio-finops.html"
+            python3 skill/scripts/ledger.py relatorio --historico historico/ledger.json --mes "$mes" \
+                    --csv "relatorios/$mes/fechamento.csv" --md "relatorios/$mes/fechamento.md"
+          fi
+      - name: Commit
+        run: |
+          git config user.name "finops-bot"
+          git config user.email "finops-bot@users.noreply.github.com"
+          git add historico relatorios
+          git commit -m "finops: coleta de $(date +%d/%m/%Y)" || echo "sem mudanças"
+          git push

@@ -1,0 +1,51 @@
+{
+ "cost": [
+  {
+   "id": "COST01",
+   "status": "PARTIAL",
+   "notes": "Budget, previsão e monitor de anomalias ativos; a anomalia de CloudWatch de novembro não teve dono.",
+   "findings": []
+  },
+  {
+   "id": "COST03",
+   "status": "PARTIAL",
+   "notes": "88% do gasto com centro-custo; falta tag de jornada/squad em parte dos recursos para showback.",
+   "findings": []
+  },
+  {
+   "id": "COST07",
+   "status": "NOT_MEETS",
+   "notes": "Só 38% do gasto elegível coberto por Savings Plans, e o SP atual vence em 35 dias.",
+   "findings": []
+  },
+  {
+   "id": "COST08",
+   "status": "NOT_MEETS",
+   "notes": "NAT processa ~25 TB/mês sem gateway endpoint de S3/DynamoDB; tráfego entre AZs de US$ 1,1 mil/mês.",
+   "findings": []
+  },
+  {
+   "id": "COST10",
+   "status": "PARTIAL",
+   "notes": "EKS 1.33 em Extended Support e PostgreSQL 14 perto do fim: falta cadência de upgrades.",
+   "findings": []
+  }
+ ],
+ "other_pillars": [
+  {
+   "pillar": "Confiabilidade",
+   "status": "PARTIAL",
+   "notes": "3 NAT (1 por AZ) e Multi-AZ estão corretos. O risco é o certificado importado que expira em 21 dias."
+  },
+  {
+   "pillar": "Excelência Operacional",
+   "status": "PARTIAL",
+   "notes": "Tudo via Terraform, mas as revisões do Well-Architected Tool estão paradas há mais de 1 ano (9 riscos altos abertos)."
+  },
+  {
+   "pillar": "Eficiência de Desempenho",
+   "status": "PARTIAL",
+   "notes": "Graviton nos nodegroups e no Lambda melhora preço-desempenho sem mudar a arquitetura."
+  }
+ ]
+}

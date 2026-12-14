@@ -1,0 +1,37 @@
+# buildspec.yml para CodeBuild (modelo). A role do projeto só pode fazer sts:AssumeRole nas roles de leitura das contas
+# e escrever no repositório (CodeCommit, ou token do GitHub em Secrets Manager lido pelo CodeBuild, nunca pela skill).
+version: 0.2
+env:
+  variables:
+    CONTAS: "DEV:arn:aws:iam::111111111111:role/finops-leitura HML:arn:aws:iam::222222222222:role/finops-leitura PRD:arn:aws:iam::333333333333:role/finops-leitura TOOLS:arn:aws:iam::444444444444:role/finops-leitura"
+    REGIOES: "sa-east-1,us-east-1"
+phases:
+  install:
+    runtime-versions: {python: 3.12}
+    commands:
+      - pip install boto3
+  build:
+    commands:
+      - |
+        set -e
+        for par in $CONTAS; do
+          env=${par%%:*}; role=${par#*:}
+          creds=$(aws sts assume-role --role-arn "$role" --role-session-name finops-leitura --query Credentials --output json)
+          export AWS_ACCESS_KEY_ID=$(echo "$creds" | python3 -c "import sys,json;print(json.load(sys.stdin)['AccessKeyId'])")
+          export AWS_SECRET_ACCESS_KEY=$(echo "$creds" | python3 -c "import sys,json;print(json.load(sys.stdin)['SecretAccessKey'])")
+          export AWS_SESSION_TOKEN=$(echo "$creds" | python3 -c "import sys,json;print(json.load(sys.stdin)['SessionToken'])")
+          aws sts get-caller-identity
+          out=$(python3 skill/scripts/collect.py --ambiente "$env" --out finops-out --regions "$REGIOES" \
+                --politica-tags config/politica-tags.json | grep output_dir= | cut -d= -f2)
+          python3 skill/scripts/analyze.py "$out" --expected-regions "$REGIOES"
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+        done
+        runs=$(ls -d finops-out/*/*/ | sort)
+        python3 skill/scripts/ledger.py atualizar --historico historico/ledger.json --config config/ --marcacoes historico/marcacoes/ --marcacoes relatorios/relatorio-finops.html $runs
+        mkdir -p relatorios
+        python3 skill/scripts/build_report.py $runs --config config/ --historico historico/ledger.json \
+                --carry-from relatorios/relatorio-finops.html --out relatorios/relatorio-finops.html
+  post_build:
+    commands:
+      - git add historico relatorios && git commit -m "finops: coleta de $(date +%d/%m/%Y)" || echo "sem mudanças"
+      - git push

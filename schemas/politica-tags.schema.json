@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/politica-tags.schema.json",
+  "title": "config/politica-tags.json: tags obrigatórias, meta e alocação",
+  "type": "object",
+  "required": [
+    "chaves_obrigatorias"
+  ],
+  "properties": {
+    "chaves_obrigatorias": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "chave"
+        ],
+        "properties": {
+          "chave": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valores": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "formato": {
+            "type": "string",
+            "description": "expressão regular"
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "percentual": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "prazo": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "chaves_alocacao": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "a primeira chave define o dono das ações"
+    },
+    "compartilhado": {
+      "type": "object",
+      "properties": {
+        "chave": {
+          "type": "string"
+        },
+        "valores": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regra": {
+          "enum": [
+            "proporcional",
+            "igual"
+          ]
+        }
+      }
+    },
+    "tipos_ignorados": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excecoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tipo",
+          "dispensa"
+        ],
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "dispensa": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "motivo": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

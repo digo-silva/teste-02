@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/ledger.schema.json",
+  "title": "historico/ledger.json (escrito só por scripts/ledger.py)",
+  "type": "object",
+  "required": [
+    "schema",
+    "items",
+    "runs",
+    "events",
+    "processed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aws-finops-ledger/1"
+    },
+    "created": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "account_id",
+          "first_seen"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "finding",
+              "version"
+            ]
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "aberto",
+              "aguardando",
+              "confirmado",
+              "fechado_manual",
+              "saiu_da_regra",
+              "descartado"
+            ]
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "env": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_seen": {
+            "type": "string"
+          },
+          "last_seen": {
+            "type": "string"
+          },
+          "seen_count": {
+            "type": "integer"
+          },
+          "closed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closed_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "savings": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "savings_confirmed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "marked": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "mark_failed": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reopened": {
+            "type": "integer"
+          },
+          "reopened_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fingerprints": {
+            "type": "object"
+          },
+          "payload": {
+            "type": "object",
+            "description": "achado completo, só para itens da análise aprofundada"
+          },
+          "history": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "accounts",
+          "kpis"
+        ]
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "id",
+          "to",
+          "reason"
+        ]
+      }
+    },
+    "processed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

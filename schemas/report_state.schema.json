@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/report_state.schema.json",
+  "title": "Progresso gravado no HTML (bloco finops-state) e no JSON exportado (v3: version 2 com cfg)",
+  "type": "object",
+  "required": [
+    "items",
+    "journeys"
+  ],
+  "properties": {
+    "version": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "updated": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "items": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(f:.+|v:[^|]+\\|[^|]+\\|.+)$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "at"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "done_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "finding",
+              "version"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "sev": {
+            "type": "string"
+          },
+          "svc": {
+            "type": "string"
+          },
+          "acct": {
+            "type": "string"
+          },
+          "env": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "savings": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "avoid": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "tags"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "match": {
+            "enum": [
+              "all",
+              "any"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "k",
+                "v"
+              ],
+              "properties": {
+                "k": {
+                  "type": "string"
+                },
+                "v": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "cfg": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "ajustes de orçamento e câmbio salvos no arquivo (formato config_for_page, com at e by)"
+    }
+  }
+}

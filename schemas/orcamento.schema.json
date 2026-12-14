@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/orcamento.schema.json",
+  "title": "config/orcamento.json: produtos, orçamento, câmbio e metas",
+  "type": "object",
+  "required": [
+    "cambio",
+    "produtos"
+  ],
+  "properties": {
+    "cambio": {
+      "type": "object",
+      "required": [
+        "reais_por_dolar"
+      ],
+      "properties": {
+        "reais_por_dolar": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "origem": {
+          "type": "string"
+        },
+        "vale_a_partir_de": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "produtos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nome",
+          "contas",
+          "orcamento_mensal"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{12}$"
+            }
+          },
+          "orcamento_mensal": {
+            "type": "object",
+            "required": [
+              "moeda",
+              "valor"
+            ],
+            "properties": {
+              "moeda": {
+                "enum": [
+                  "BRL",
+                  "USD"
+                ]
+              },
+              "valor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "divisao_por_conta": {
+            "type": "object",
+            "patternProperties": {
+              "^[0-9]{12}$": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "meta_economia": {
+      "type": "object",
+      "required": [
+        "valor_mensal"
+      ],
+      "properties": {
+        "moeda": {
+          "enum": [
+            "BRL",
+            "USD"
+          ]
+        },
+        "valor_mensal": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "prazo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "metas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cobertura_sp_prd": {
+          "type": "number"
+        },
+        "cpu_nos_eks_prd": {
+          "type": "number"
+        },
+        "orfaos": {
+          "type": "number"
+        },
+        "idade_media_dias": {
+          "type": "number"
+        },
+        "desvio_previsao_pct": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "description": "Regras que o JSON Schema não expressa (conta em dois produtos, divisão acima do total) ficam em report_model.validate_orcamento."
+}

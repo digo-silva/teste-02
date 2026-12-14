@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/ai_findings.schema.json",
+  "title": "ai_findings.json (etapa 3: novas oportunidades)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "description",
+      "service",
+      "category",
+      "severity",
+      "region",
+      "resources",
+      "recommendation",
+      "execution_path",
+      "horizon"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^AI-[A-Z0-9-]+$"
+      },
+      "rule_id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string",
+        "description": "Começa pela ação e cita o recurso."
+      },
+      "description": {
+        "type": "string",
+        "description": "Problema."
+      },
+      "analysis": {
+        "type": "string",
+        "description": "O que foi verificado, com métricas, idades, custos e configuração."
+      },
+      "service": {
+        "type": "string"
+      },
+      "category": {
+        "enum": [
+          "idle",
+          "rightsizing",
+          "modernization",
+          "pricing_model",
+          "scheduling",
+          "storage",
+          "data_transfer",
+          "lifecycle",
+          "governance",
+          "architecture",
+          "hygiene"
+        ]
+      },
+      "severity": {
+        "enum": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "INFO"
+        ]
+      },
+      "region": {
+        "type": "string"
+      },
+      "resources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "monthly_cost": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "monthly_savings": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "cost_avoidance": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "confidence": {
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "effort": {
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "change_risk": {
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "execution_path": {
+        "enum": [
+          "iac",
+          "gmud",
+          "manual"
+        ]
+      },
+      "horizon": {
+        "enum": [
+          "quick_win",
+          "d30_60",
+          "d60_90",
+          "backlog"
+        ]
+      },
+      "recommendation": {
+        "type": "string",
+        "description": "Recurso, de → para, quantidade, valor e prazo."
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "implementation": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Comandos AWS CLI/Terraform para a equipe executar (só texto)."
+      },
+      "verify_cmd": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Somente leitura."
+      },
+      "evidence": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "refs": {
+        "type": "object",
+        "properties": {
+          "waf": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "finops": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "source": {
+        "const": "ai"
+      }
+    },
+    "additionalProperties": true
+  }
+}

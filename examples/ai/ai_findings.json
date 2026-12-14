@@ -1,0 +1,124 @@
+[
+ {
+  "id": "AI-BACKUP-CROSS-REGION-001",
+  "rule_id": "AI-BACKUP-CROSS-REGION",
+  "title": "Restringir a cópia entre regiões do plano prd-diario aos recursos com requisito de DR",
+  "description": "O plano de backup de produção copia todos os recursos para us-east-1, inclusive caches e índices que podem ser reconstruídos.",
+  "analysis": "Dos 14 recursos no plano, só prd-postgres-main, o cluster prd-aurora-ledger e o bucket prd-comprovantes têm RPO de DR definido. Os outros 11 (volumes de nós EKS, ElastiCache, índices OpenSearch) são reconstruíveis por IaC, mas geram US$ 160/mês de transferência entre regiões e armazenamento em warm.",
+  "service": "AWS Backup",
+  "category": "storage",
+  "severity": "MEDIUM",
+  "region": "sa-east-1",
+  "resources": [
+   {
+    "id": "plano prd-diario",
+    "detail": "cópia diária para us-east-1 de 14 recursos"
+   }
+  ],
+  "monthly_cost": null,
+  "monthly_savings": 210.0,
+  "confidence": "MEDIUM",
+  "effort": "LOW",
+  "change_risk": "LOW",
+  "execution_path": "gmud",
+  "horizon": "d30_60",
+  "recommendation": "Separar o plano em duas regras: prd-dr (3 recursos, cópia para us-east-1, cold storage após 30 dias) e prd-local (demais, sem cópia).",
+  "steps": [],
+  "implementation": [
+   "resource \"aws_backup_plan\" \"prd\" {\n  name = \"prd-diario\"\n  rule {\n    rule_name         = \"prd-dr\"\n    target_vault_name = \"prd\"\n    schedule          = \"cron(0 5 * * ? *)\"\n    lifecycle { cold_storage_after = 30\n                delete_after       = 120 }\n    copy_action {\n      destination_vault_arn = \"arn:aws:backup:us-east-1:<conta>:backup-vault:prd-dr\"\n    }\n  }\n}"
+  ],
+  "evidence": "Cost Explorer: AWS Backup US$ 760/mês; transferência entre regiões US$ 160/mês.",
+  "source": "ai",
+  "refs": {
+   "waf": [
+    "COST04-BP05",
+    "COST08-BP01"
+   ],
+   "finops": [
+    "Usage Optimization"
+   ],
+   "docs": []
+  }
+ },
+ {
+  "id": "AI-KINESIS-ONDEMAND-001",
+  "rule_id": "AI-KINESIS-ONDEMAND",
+  "title": "Trocar prd-eventos-transacoes de on-demand para provisionado com 2 shards",
+  "description": "O modo on-demand cobra por stream-hora e por GB; com vazão previsível, o modo provisionado sai mais barato.",
+  "analysis": "IncomingBytes ficou entre 1,6 e 2,3 MB/s nas últimas 4 semanas (pico de 2,3 MB/s às 12h). Dois shards suportam 2 MB/s de entrada cada (4 MB/s no total), com folga de 70%; o on-demand cobra US$ 0,04/h pelo stream mais US$ 0,08/GB.",
+  "service": "Kinesis",
+  "category": "pricing_model",
+  "severity": "LOW",
+  "region": "sa-east-1",
+  "resources": [
+   {
+    "id": "prd-eventos-transacoes",
+    "detail": "on-demand, ~2 MB/s estável"
+   }
+  ],
+  "monthly_cost": null,
+  "monthly_savings": 140.0,
+  "confidence": "MEDIUM",
+  "effort": "MEDIUM",
+  "change_risk": "LOW",
+  "execution_path": "gmud",
+  "horizon": "d30_60",
+  "recommendation": "Trocar para PROVISIONED com 2 shards, alarme de WriteProvisionedThroughputExceeded e IteratorAge, e voltar para on-demand na janela da Black Friday.",
+  "steps": [],
+  "implementation": [
+   "resource \"aws_kinesis_stream\" \"eventos_transacoes\" {\n  name        = \"prd-eventos-transacoes\"\n  shard_count = 2\n  stream_mode_details { stream_mode = \"PROVISIONED\" }\n}"
+  ],
+  "evidence": "Cost Explorer: Amazon Kinesis US$ 410/mês; tráfego com pouca variação nas últimas 4 semanas.",
+  "source": "ai",
+  "refs": {
+   "waf": [
+    "COST07-BP01",
+    "COST09-BP01"
+   ],
+   "finops": [
+    "Rate Optimization"
+   ],
+   "docs": []
+  }
+ },
+ {
+  "id": "AI-GLUE-AUTOSCALING-001",
+  "rule_id": "AI-GLUE-AUTOSCALING",
+  "title": "Habilitar auto scaling de workers no job prd-etl-conciliacao",
+  "description": "Workers fixos ficam ociosos na maior parte da execução.",
+  "analysis": "As métricas glue.driver.ExecutorAllocationManager.executors.numberAllExecutors mostram menos de 8 executores ativos em 70% da execução de 42 minutos; os 20 workers G.2X ficam reservados o tempo todo.",
+  "service": "Glue",
+  "category": "rightsizing",
+  "severity": "LOW",
+  "region": "sa-east-1",
+  "resources": [
+   {
+    "id": "prd-etl-conciliacao",
+    "detail": "G.2X x20 fixo"
+   }
+  ],
+  "monthly_cost": null,
+  "monthly_savings": 125.0,
+  "confidence": "MEDIUM",
+  "effort": "LOW",
+  "change_risk": "LOW",
+  "execution_path": "iac",
+  "horizon": "quick_win",
+  "recommendation": "Habilitar --enable-auto-scaling com máximo de 20 workers (Glue 4.0) e acompanhar a duração por 2 semanas.",
+  "steps": [],
+  "implementation": [
+   "resource \"aws_glue_job\" \"etl_conciliacao\" {\n  # ...\n  glue_version      = \"4.0\"\n  worker_type       = \"G.2X\"\n  number_of_workers = 20\n  default_arguments = { \"--enable-auto-scaling\" = \"true\" }\n}"
+  ],
+  "evidence": "Cost Explorer: AWS Glue US$ 520/mês; menos de 40% dos executores ativos.",
+  "source": "ai",
+  "refs": {
+   "waf": [
+    "COST09-BP03"
+   ],
+   "finops": [
+    "Usage Optimization"
+   ],
+   "docs": []
+  }
+ }
+]

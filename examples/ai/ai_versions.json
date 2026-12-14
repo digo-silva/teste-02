@@ -1,0 +1,25 @@
+[
+ {
+  "service": "OpenSearch",
+  "resource": "prd-busca-transacoes",
+  "current": "2.13",
+  "status": "ANNOUNCED",
+  "target": "OpenSearch 2.19 ou 3.x",
+  "notes": "Versões 2.11 a 2.17 receberam datas de fim de suporte com 1 ano de Extended Support (anúncio de ago/2026). Planejar upgrade para 2.19 (3 anos de suporte estendido).",
+  "sources": [
+   "https://aws.amazon.com/about-aws/whats-new/2026/08/amazon-opensearch-service-additional-upgrade-runway-support-dates"
+  ]
+ },
+ {
+  "service": "RDS",
+  "resource": "prd-postgres-main",
+  "current": "14",
+  "status": "ENDING_SOON",
+  "end_standard": "2027-02-28",
+  "target": "16 ou 17",
+  "notes": "Data confirmada via describe-db-major-engine-versions.",
+  "sources": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html"
+  ]
+ }
+]

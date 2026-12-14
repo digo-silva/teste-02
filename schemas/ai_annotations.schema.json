@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/ai_annotations.schema.json",
+  "title": "ai_annotations.json (etapa 3: ajustes em oportunidades existentes)",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "priority": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "severity": {
+        "enum": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "INFO"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "analysis": {
+        "type": "string"
+      },
+      "recommendation": {
+        "type": "string"
+      },
+      "implementation": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "note": {
+        "type": "string"
+      },
+      "false_positive": {
+        "type": "boolean"
+      },
+      "monthly_savings": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "cost_avoidance": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "execution_path": {
+        "enum": [
+          "iac",
+          "gmud",
+          "manual"
+        ]
+      },
+      "horizon": {
+        "enum": [
+          "quick_win",
+          "d30_60",
+          "d60_90",
+          "backlog"
+        ]
+      },
+      "status": {
+        "enum": [
+          "NEW",
+          "ACCEPTED",
+          "IN_PROGRESS",
+          "DONE",
+          "WONT_FIX",
+          "FALSE_POSITIVE"
+        ]
+      },
+      "confidence": {
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

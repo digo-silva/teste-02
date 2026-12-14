@@ -1,0 +1,40 @@
+{
+  "cambio": {
+    "reais_por_dolar": 5.4,
+    "origem": "taxa fixa acordada com a AWS para 2026",
+    "vale_a_partir_de": "2026-01-01"
+  },
+  "produtos": [
+    {
+      "nome": "Produto Pagamentos",
+      "contas": [
+        "111111111111",
+        "222222222222",
+        "333333333333",
+        "444444444444"
+      ],
+      "orcamento_mensal": {
+        "moeda": "BRL",
+        "valor": 442800
+      },
+      "divisao_por_conta": {
+        "111111111111": 81000,
+        "222222222222": 54000,
+        "333333333333": 297000,
+        "444444444444": 10800
+      }
+    }
+  ],
+  "meta_economia": {
+    "moeda": "USD",
+    "valor_mensal": 12000,
+    "prazo": "2027-03-31"
+  },
+  "metas": {
+    "cobertura_sp_prd": 70,
+    "cpu_nos_eks_prd": 50,
+    "orfaos": 10,
+    "idade_media_dias": 30,
+    "desvio_previsao_pct": 5
+  }
+}

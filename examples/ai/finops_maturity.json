@@ -1,0 +1,20 @@
+{
+ "phase": "OPTIMIZE",
+ "capabilities": [
+  {
+   "capability": "Unit Economics",
+   "maturity": "CRAWL",
+   "notes": "Sugestão: custo por 1.000 transações PIX como KPI mensal, usando a tag jornada=pix."
+  },
+  {
+   "capability": "Invoicing & Chargeback",
+   "maturity": "WALK",
+   "notes": "Showback por centro-custo existe; chargeback não."
+  },
+  {
+   "capability": "Forecasting",
+   "maturity": "WALK",
+   "notes": "Budget com previsão; sem modelo por crescimento de transações."
+  }
+ ]
+}

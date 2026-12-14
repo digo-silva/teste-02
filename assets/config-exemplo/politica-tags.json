@@ -1,0 +1,14 @@
+{
+  "chaves_obrigatorias": [
+    {"chave": "centro-custo", "formato": "^[0-9]{5}$"},
+    {"chave": "squad", "valores": ["squad-pix", "squad-boleto", "squad-backoffice", "squad-canais", "sre"]},
+    {"chave": "ambiente", "valores": ["DEV", "HML", "PRD", "TOOLS"]}
+  ],
+  "meta": {"percentual": 95, "prazo": "2027-03-31"},
+  "chaves_alocacao": ["squad", "centro-custo", "aplicacao"],
+  "compartilhado": {"chave": "squad", "valores": ["sre"], "regra": "proporcional"},
+  "tipos_ignorados": ["snapshot", "image", "network-interface", "security-group", "targetgroup", "log-group", "elastic-ip", "hosted-zone", "certificate"],
+  "excecoes": [
+    {"tipo": "volume", "dispensa": ["squad"], "motivo": "volume herda a squad da instância"}
+  ]
+}

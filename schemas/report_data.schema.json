@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aws-finops-audit/schemas/report_data.schema.json",
+  "title": "Dados injetados no template (bloco finops-data), montados por build_report.py (v3)",
+  "type": "object",
+  "required": [
+    "schema",
+    "title",
+    "generated_at",
+    "accounts",
+    "findings",
+    "versions",
+    "costs",
+    "commitments",
+    "coverage",
+    "tags",
+    "workloads",
+    "alloc"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aws-finops-report/2"
+    },
+    "template_sha256": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "generated_by": {
+      "type": "string"
+    },
+    "currency": {
+      "const": "USD"
+    },
+    "brl_rate": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "alias",
+          "env"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "env": {
+            "type": "string"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collected_at": {
+            "type": "string"
+          },
+          "last_month_total": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "prev_month_total": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mtd_total": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tools": {
+            "type": "object"
+          },
+          "calls": {
+            "type": "object"
+          },
+          "ai_stage": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "title",
+          "severity",
+          "category",
+          "account_id",
+          "execution_path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "analysis": {
+            "type": "string"
+          },
+          "analysis_extra": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "implementation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "INFO"
+            ]
+          },
+          "category": {
+            "enum": [
+              "idle",
+              "rightsizing",
+              "modernization",
+              "pricing_model",
+              "scheduling",
+              "storage",
+              "data_transfer",
+              "lifecycle",
+              "governance",
+              "architecture",
+              "hygiene"
+            ]
+          },
+          "execution_path": {
+            "enum": [
+              "iac",
+              "gmud",
+              "manual"
+            ]
+          },
+          "horizon": {
+            "enum": [
+              "quick_win",
+              "d30_60",
+              "d60_90",
+              "backlog"
+            ]
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "env": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "monthly_cost": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "monthly_savings": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cost_avoidance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "in_total": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "NEW",
+              "ACCEPTED",
+              "IN_PROGRESS",
+              "DONE",
+              "WONT_FIX",
+              "FALSE_POSITIVE"
+            ]
+          },
+          "priority": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "pricing_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refs": {
+            "type": "object",
+            "properties": {
+              "waf": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "finops": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "docs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "versions": {
+      "type": "array"
+    },
+    "inventory": {
+      "type": "array"
+    },
+    "costs": {
+      "type": "object"
+    },
+    "commitments": {
+      "type": "object"
+    },
+    "native": {
+      "type": "object"
+    },
+    "coverage": {
+      "type": "object"
+    },
+    "well_architected": {
+      "type": "object"
+    },
+    "finops": {
+      "type": "object"
+    },
+    "summaries": {
+      "type": "object"
+    },
+    "services_without_rules": {
+      "type": "array"
+    },
+    "thresholds": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "account_id",
+          "id",
+          "service",
+          "tags"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "arn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "est_monthly": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "config": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "orçamento por produto e câmbio no formato da página (report_model.config_for_page)"
+    },
+    "tag_policy": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "tag_compliance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "report_model.tag_compliance"
+    },
+    "alloc": {
+      "type": "object",
+      "description": "report_model.allocation: dims por chave de alocação"
+    },
+    "workloads": {
+      "type": "object",
+      "properties": {
+        "eks": {
+          "type": "array"
+        },
+        "ecs": {
+          "type": "array"
+        }
+      }
+    },
+    "history": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "build_report.history_view: items, runs, events, previous_run, last_run"
+    },
+    "kpis_now": {
+      "type": "object",
+      "description": "report_model.kpi_snapshot da execução atual"
+    }
+  }
+}

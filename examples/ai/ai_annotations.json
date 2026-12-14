@@ -1,0 +1,26 @@
+{
+ "RDS-STANDARD-ENDING-bb38bb01": {
+  "priority": 1,
+  "analysis": "prd-postgres-main (db.r5.2xlarge Multi-AZ, 16 vCPU contando o standby) entra em Extended Support em 28/02/2027: cerca de US$ 1,9 mil/mês a mais. A GMUD com Blue/Green precisa estar aprovada até janeiro; o ensaio em HML dá o tempo real de switchover."
+ },
+ "EKS-EXTENDED-SUPPORT-17f18dbb": {
+  "priority": 2,
+  "analysis": "Upgrade 1.33 → 1.34 → 1.35 em duas janelas de GMUD; o nodegroup ng-core em AL2 precisa ir para AL2023 antes (não há AMI AL2 para 1.33+). Depois do upgrade, definir upgrade_policy STANDARD para não voltar a cair em Extended Support."
+ },
+ "ACM-EXPIRING-NO-RENEWAL-057fb395": {
+  "priority": 3,
+  "severity": "CRITICAL",
+  "analysis": "O certificado importado do domínio de parceiros expira em 21 dias e não renova sozinho: risco de indisponibilidade da integração com adquirentes.",
+  "recommendation": "Emitir certificado no ACM com validação DNS (registro CNAME na zona pública) e trocar no listener 443 por GMUD; a partir daí a renovação é automática."
+ },
+ "SQS-NO-DLQ-26fb7542": {
+  "false_positive": true,
+  "note": "As filas usam DLQ configurada no EventBridge Pipes (fora do redrive da fila); conferido em describe-pipe."
+ },
+ "COMMIT-SP-2cc56410": {
+  "priority": 5,
+  "monthly_savings": 2065.0,
+  "analysis": "Os 12 nós m5.2xlarge do nodegroup prd-eks/ng-core estão ligados sem interrupção há 117+ dias e as 3 c5.xlarge avulsas há 309+ dias, todas on-demand. Como a migração do ng-core para m7g (Graviton) está recomendada, um EC2 Instance SP de m5 ficaria preso à família antiga; o Compute SP acompanha a troca.",
+  "recommendation": "Contratar Compute Savings Plan de US$ 6,90/h (70% da recomendação de US$ 9,80/h), 1 ano, sem upfront, com início no dia seguinte ao vencimento do sp-prd-0001 (16/01/2027). Reavaliar os 30% restantes 30 dias depois da migração Graviton, mirando utilização acima de 95%."
+ }
+}

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="aws-finops-audit template 3.0.0">
+<title>FinOps AWS</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#ffffff; --rail:#f5f6f7; --soft:#f3f4f6; --hover:#eceef1;
+  --ink:#1f2328; --ink2:#545d68; --ink3:#7d8590; --line:#e3e6ea; --line2:#d2d7dd;
+  --save:#0b7a55; --save-soft:#e3f2ec; --save-hatch:#9ccfba;
+  --crit:#c0362c; --high:#c2621a; --med:#a27703; --low:#5a6b80; --info:#9aa3ad;
+  --bar:#c9cfd6; --bar2:#8f99a5; --focus:#2b62c4;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#16181b; --rail:#1b1e22; --soft:#202429; --hover:#262b31;
+  --ink:#e6e8eb; --ink2:#a9b1bb; --ink3:#7f8893; --line:#2b3036; --line2:#3a4048;
+  --save:#3dbe8b; --save-soft:#173528; --save-hatch:#2f7f60;
+  --crit:#ef6b60; --high:#e8914f; --med:#d6aa3a; --low:#8ea2bb; --info:#6f7883;
+  --bar:#3a4048; --bar2:#66707b; --focus:#7aa7ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.num,td.n,th.n{font-variant-numeric:tabular-nums}
+a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* layout */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail-col{background:var(--rail);border-right:1px solid var(--line);min-width:0}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 12px 24px;display:flex;flex-direction:column}
+.brand{padding:0 10px 18px}
+.brand b{display:block;font-size:15px;font-weight:650;letter-spacing:-.005em}
+.brand span{color:var(--ink2);font-size:13px}
+.nav-group{margin-top:14px}
+.nav-group>div{font-size:12px;color:var(--ink3);padding:0 10px 4px}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink2);font-size:14px}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--page);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.nav a .c{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;font-weight:400}
+.rail .foot{margin-top:auto;padding:16px 10px 0;font-size:12px;color:var(--ink3);line-height:1.45}
+.rail .foot p{margin:0 0 8px}
+.rail .foot .who{color:var(--ink2)}
+main{min-width:0;padding:0 40px 80px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--page);z-index:5}
+.top .run{color:var(--ink2);font-size:13px;margin-right:auto}
+.top select{border:1px solid var(--line2);background:var(--page);border-radius:6px;padding:5px 8px;font-size:13px}
+.btn{border:1px solid var(--line2);background:var(--page);border-radius:6px;padding:6px 12px;font-size:13.5px;cursor:pointer;line-height:1.3;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.btn.primary:hover{opacity:.9}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink2);padding:6px 8px}
+.btn.quiet:hover{background:var(--hover);color:var(--ink)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.wrap{max-width:1120px}
+h1{font-size:22px;font-weight:650;letter-spacing:-.01em;margin:28px 0 6px}
+.lead{font-size:15px;color:var(--ink2);max-width:72ch;margin:0 0 28px}
+.lead b{color:var(--ink);font-weight:600}
+section{margin:0 0 40px}
+h2{font-size:15px;font-weight:650;margin:0 0 12px;display:flex;align-items:center;gap:6px}
+h2 .aside{margin-left:auto;font-weight:400;font-size:13px;color:var(--ink2)}
+.sub{color:var(--ink2);font-size:13px;margin:-6px 0 12px;max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.cols>*{min-width:0}
+.muted{color:var(--ink2)}.faint{color:var(--ink3)}.small{font-size:12.5px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.empty{color:var(--ink2);padding:16px 0}
+
+/* figures strip */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fig{padding:16px 20px 16px 0;margin-left:20px;border-left:1px solid var(--line);padding-left:20px}
+.fig:first-child{border-left:none;margin-left:0;padding-left:0}
+.fig .v{font-size:28px;font-weight:620;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.fig .v small{font-size:15px;font-weight:500;color:var(--ink2);letter-spacing:0;white-space:nowrap}
+.fig .l{font-size:13px;color:var(--ink2);margin-top:2px}
+.fig .d{font-size:12.5px;color:var(--ink3);margin-top:6px}
+.up{color:var(--crit)}.down{color:var(--save)}
+.save{color:var(--save)}
+
+/* ledger bar */
+.ledger{margin:18px 0 0}
+.ledger .track{position:relative;height:12px;border-radius:6px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);overflow:visible;display:flex}
+.ledger .seg{height:100%}
+.ledger .seg.ok{background:var(--save);border-radius:6px 0 0 6px}
+.ledger .seg.wait{background:repeating-linear-gradient(135deg,var(--save-hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--save-hatch)}
+.ledger .goal{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.ledger .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.ledger .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* next step */
+.next{background:var(--soft);border-radius:8px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:start}
+.next .t{font-size:16px;font-weight:620}
+.next .m{color:var(--ink2);font-size:13px}
+.next .acts{grid-row:span 2;display:flex;gap:8px;align-items:center}
+.next .why{grid-column:1/-1;font-size:13.5px;color:var(--ink2);margin-top:6px;max-width:90ch}
+
+/* changes */
+.changes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.chg{padding:12px 16px 12px 0}
+.chg+.chg{padding-left:16px;border-left:1px solid var(--line)}
+.chg b{display:block;font-size:20px;font-weight:620;font-variant-numeric:tabular-nums}
+.chg span{font-size:13px;color:var(--ink2)}
+
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;font-weight:500;color:var(--ink3);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+th.n,td.n{text-align:right;white-space:nowrap;padding-right:24px}
+th.n:last-child,td.n:last-child{padding-right:0}
+tr.grp td{background:transparent;border-bottom:1px solid var(--line2);padding:22px 0 6px;font-size:13px;font-weight:600;color:var(--ink)}
+tr.grp td span{font-weight:400;color:var(--ink2);margin-left:8px}
+tr.grp:first-child td{padding-top:8px}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--soft)}
+tr.open td{background:var(--soft)}
+td .t{font-weight:560}
+td .d{color:var(--ink2);font-size:12.5px;margin-top:1px}
+td.cb{width:34px;padding-right:4px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--save);cursor:pointer;vertical-align:-3px}
+tr.done td{color:var(--ink2)}
+.sev{white-space:nowrap;font-size:13px}
+.sev::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--info)}
+.sev.CRITICAL::before{background:var(--crit)}.sev.HIGH::before{background:var(--high)}.sev.MEDIUM::before{background:var(--med)}.sev.LOW::before{background:var(--low)}
+.st{white-space:nowrap;font-size:13px}
+.st.open{color:var(--ink2)}
+.st.wait{color:var(--save)}
+.st.ok{color:var(--save);font-weight:560}
+.st.re{color:var(--high);font-weight:560}
+.env{font-size:12px;color:var(--ink2);border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-right:6px}
+tr.detail td{background:var(--soft);padding:16px 20px 20px;cursor:default}
+.dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 20px;max-width:980px}
+.dl>dt{color:var(--ink2);font-size:13px;padding-top:1px}
+.dl>dd{margin:0;font-size:13.5px}
+.dl dd p{margin:0 0 6px}
+.code{position:relative;margin:0 0 8px}
+.code pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.55;background:var(--page);border:1px solid var(--line);border-radius:6px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.code .btn{position:absolute;top:6px;right:6px}
+.inbar{height:6px;background:var(--soft);border-radius:3px;margin-top:6px;overflow:hidden;min-width:60px}
+.inbar span{display:block;height:100%;background:var(--bar2)}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.filters input[type=search]{flex:1;min-width:220px;border:1px solid var(--line2);border-radius:6px;padding:6px 10px;background:var(--page)}
+.filters select{border:1px solid var(--line2);border-radius:6px;padding:5px 8px;background:var(--page);font-size:13px}
+.seg-ctl{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg-ctl button{border:none;background:var(--page);padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.seg-ctl button+button{border-left:1px solid var(--line2)}
+.seg-ctl button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.count-line{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
+
+/* help */
+.help{width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--ink3);font-size:11px;font-weight:600;line-height:1;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+.help:hover{color:var(--ink);border-color:var(--ink3)}
+#pop{position:fixed;z-index:50;max-width:360px;background:var(--page);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 28px rgba(15,20,25,.14);padding:12px 14px;font-size:13.5px;display:none}
+#pop.on{display:block}
+#pop b{display:block;margin-bottom:4px}
+#pop p{margin:0;color:var(--ink2)}
+
+/* charts */
+svg text{font-family:inherit}
+.chart text{fill:var(--ink3);font-size:11px}
+.spark{display:block}
+.bullet{margin:4px 0 18px}
+.bullet .row{display:grid;grid-template-columns:110px minmax(0,1fr) 170px;gap:16px;align-items:center;margin:12px 0}
+.bullet .lbl small{display:block;color:var(--ink3);font-size:12px}
+.bullet .trk{position:relative;height:22px;background:var(--soft);border-radius:4px;box-shadow:inset 0 0 0 1px var(--line)}
+.bullet .req{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:4px 0 0 4px}
+.bullet .use{position:absolute;left:0;top:7px;height:8px;background:var(--ink);border-radius:0 2px 2px 0}
+.bullet .lbl{font-size:13px;color:var(--ink2)}
+.bullet .val{font-size:13px;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.fact{padding:12px 16px 12px 0}
+.fact+.fact{padding-left:16px;border-left:1px solid var(--line)}
+.fact .k{font-size:12.5px;color:var(--ink3)}
+.fact .v{font-size:14px;font-weight:560;margin-top:2px}
+.fact .x{font-size:13px;color:var(--ink2);margin-top:2px}
+.no{color:var(--crit)}.yes{color:var(--save)}
+.agenda{margin:0;padding-left:20px}
+.agenda li{margin:0 0 10px;max-width:86ch}
+.agenda li b{font-weight:600}
+.legend-inline{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:0 0 6px}
+.legend-inline i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend-inline i.box{height:10px;width:10px;vertical-align:-1px}
+.form{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-start}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld.row{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line);max-width:520px}
+.fl{font-size:12.5px;color:var(--ink2)}
+.fh{font-size:12.5px;color:var(--ink3)}
+.in{border:1px solid var(--line2);border-radius:6px;padding:6px 9px;background:var(--page);font-size:14px;max-width:100%}
+.in.amt{width:150px;font-variant-numeric:tabular-nums;text-align:right}
+.in.wide{width:340px}
+.cur-in{display:inline-flex;gap:6px;align-items:center;color:var(--ink2);font-size:13px}
+.prod{border-top:1px solid var(--line2);padding:18px 0 22px}
+.prod:first-child{border-top:none;padding-top:4px}
+.prod-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.acc-list{display:flex;flex-direction:column;border-top:1px solid var(--line);max-width:760px}
+.acc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.acc .env,.split .env{min-width:50px;text-align:center;box-sizing:border-box}
+.acc.off{color:var(--ink3);cursor:default}
+.add-acc{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+.add-acc .in{width:240px}
+.ck-row{display:inline-flex;gap:8px;align-items:center;margin-top:16px;font-size:13.5px;cursor:pointer}
+.split{margin:10px 0 0 24px}
+.split [data-split-sum]{margin-top:8px}
+.banner.cfg{margin:0 0 28px}
+.form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-8px 0 36px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.form-status{margin-left:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+details.json summary{cursor:pointer;font-size:13.5px;color:var(--ink2)}
+details.json pre{font-family:var(--mono);font-size:12.5px;background:var(--soft);border-radius:6px;padding:12px 14px;overflow:auto;margin:10px 0 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:9px 14px;border-radius:6px;font-size:13.5px;display:none;z-index:60;max-width:90vw}
+.banner{font-size:12.5px;color:var(--ink2);background:var(--soft);border-radius:6px;padding:8px 12px;margin:16px 0 0}
+
+
+/* v3 template: extras */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--page);cursor:pointer;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.tchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;font-size:12.5px;margin:0 6px 6px 0}
+.tchip b{font-weight:600}
+.tchip button{border:none;background:transparent;cursor:pointer;color:var(--ink3);padding:0 2px;font-size:13px}
+.jcard{border-top:1px solid var(--line2);padding:20px 0 8px}
+.jcard h3{font-size:15px;font-weight:650;margin:0 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jcard h3 .acts{margin-left:auto;display:flex;gap:6px}
+.jstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px 0 14px}
+.jstats div{padding:10px 12px 10px 0}
+.jstats div+div{padding-left:12px;border-left:1px solid var(--line)}
+.jstats b{display:block;font-size:17px;font-weight:620;font-variant-numeric:tabular-nums}
+.jstats span{font-size:12.5px;color:var(--ink2)}
+.chain{display:flex;gap:10px;align-items:stretch;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
+.tier{min-width:150px}
+.tier .tl{font-size:12px;color:var(--ink3);margin:0 0 4px}
+.nd{border:1px solid var(--line2);border-radius:6px;padding:6px 8px;margin:0 0 6px;font-size:12.5px;cursor:pointer;background:var(--page)}
+.nd b{display:block;font-size:13px}
+.nd span{display:block;color:var(--ink2)}
+.nd.CRITICAL{box-shadow:inset 3px 0 0 var(--crit)}.nd.HIGH{box-shadow:inset 3px 0 0 var(--high)}.nd.MEDIUM{box-shadow:inset 3px 0 0 var(--med)}.nd.LOW{box-shadow:inset 3px 0 0 var(--low)}
+.chain .ar{align-self:center;color:var(--ink3)}
+.chain .ar::before{content:">"}
+.builder{background:var(--soft);border-radius:8px;padding:16px 18px 18px;margin:0 0 28px}
+.builder .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.builder label.f{display:block;font-size:12.5px;color:var(--ink2);margin:10px 0 4px}
+.builder input[type=text],.builder select{width:100%;border:1px solid var(--line2);border-radius:6px;padding:6px 9px;background:var(--page)}
+.builder .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+details.sec{margin:6px 0 10px}
+details.sec>summary{cursor:pointer;font-size:13.5px;font-weight:600;padding:6px 0}
+details.sec>summary span{font-weight:400;color:var(--ink2)}
+.note-in{width:100%;min-height:54px;border:1px solid var(--line2);border-radius:6px;padding:6px 9px;background:var(--page);font-size:13.5px}
+.matrix td{white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;background:var(--info)}
+.dot.ok{background:var(--save)}.dot.warn{background:var(--med)}.dot.bad{background:var(--crit)}.dot.part{background:var(--high)}
+.md p{margin:0 0 8px;max-width:86ch}.md h3{font-size:14px;margin:18px 0 6px}.md ul{margin:0 0 8px;padding-left:20px}.md li{margin:0 0 4px;max-width:86ch}
+.md code{font-family:var(--mono);font-size:12.5px;background:var(--soft);padding:0 4px;border-radius:3px}
+.modal{position:fixed;inset:0;background:rgba(15,20,25,.28);display:none;place-items:center;z-index:70}
+.modal.on{display:grid}
+.modal .box{background:var(--page);border:1px solid var(--line2);border-radius:8px;padding:18px 20px;width:min(420px,92vw);box-shadow:0 10px 30px rgba(15,20,25,.18)}
+.modal h3{margin:0 0 6px;font-size:15px}
+.modal p{margin:0 0 12px;color:var(--ink2);font-size:13.5px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.save-state{font-size:12px;color:var(--ink3);white-space:nowrap}
+.btn.dirty{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--ink2);margin-left:6px}
+.warn-line{color:var(--high)}
+@media (max-width:900px){.jstats{grid-template-columns:repeat(2,minmax(0,1fr))}.jstats div:nth-child(odd){border-left:none;padding-left:0}.builder .row2{grid-template-columns:1fr}.save-state{display:none}}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail-col{border-right:none;border-bottom:1px solid var(--line)}
+  .rail{position:static;height:auto;padding:12px 12px 8px}
+  .brand{padding:0 6px 8px}
+  .nav-wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%}
+  .rail{min-width:0}
+  .top .run{flex-basis:100%}
+  .top select{flex:1 1 140px;min-width:0}
+  .in.wide{width:100%}.fld{width:100%}.prod-head{flex-wrap:wrap}
+  .fig{padding:12px 12px 12px 0}.fig+.fig{padding-left:12px}
+  .fig .v{font-size:22px}.fig .v small{font-size:13px}
+  .next{display:flex;flex-direction:column}.next .acts{order:5;margin-top:10px}
+  .nav-group{margin:0;display:flex;gap:2px}
+  .nav-group>div{display:none}
+  .nav a{white-space:nowrap;padding:6px 10px}
+  .rail .foot{padding:0 10px 6px;margin:0}.rail .foot p{display:none}.rail .foot p.keep{display:block;margin:0}
+  main{padding:0 16px 60px}
+  .top{flex-wrap:wrap;position:static}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig:nth-child(3){border-left:none;margin-left:0;padding-left:0}
+  .fig:nth-child(n+3){border-top:1px solid var(--line)}
+  .changes,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chg:nth-child(3),.fact:nth-child(3){border-left:none;padding-left:0}
+  .cols{grid-template-columns:1fr;gap:28px}
+  .dl{grid-template-columns:1fr;gap:2px 0}.dl>dd{margin-bottom:10px}
+  .bullet .row{grid-template-columns:70px minmax(0,1fr);}.bullet .val{grid-column:2}
+  h1{font-size:20px}
+  h2{flex-wrap:wrap}h2 .aside{flex-basis:100%;margin-left:0;margin-top:2px}
+}
+@media print{.rail,.top,.filters,.help,.btn{display:none!important}.app{display:block}main{padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail-col" aria-label="Navegação"><div class="rail">
+    <div class="brand"><b id="brandT">FinOps AWS</b><span id="brandS"></span></div>
+    <nav class="nav nav-wrap" id="nav"></nav>
+    <div class="foot">
+      <p class="keep"><button class="btn quiet sm" id="themeBtn" type="button" style="padding-left:0">Tema escuro</button></p>
+      <p class="who" id="whoLine"></p>
+      <p id="genLine"></p>
+    </div>
+  </div></aside>
+  <main>
+    <div class="top">
+      <div class="run" id="run"></div>
+      <select id="fProd" aria-label="Produto" hidden></select>
+      <select id="fAcc" aria-label="Conta"></select>
+      <select id="fSquad" aria-label="Squad"></select>
+      <div class="seg-ctl" id="curCtl" role="group" aria-label="Moeda"></div>
+      <span class="save-state" id="saveLbl"></span>
+      <button class="btn" id="saveBtn" type="button">Salvar</button>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<div id="pop" role="dialog" aria-live="polite"><b id="popT"></b><p id="popB"></p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="nameDlg" role="dialog" aria-labelledby="nameT"><div class="box"><h3 id="nameT">Seu nome</h3><p>Fica registrado junto de cada marcação, para o histórico mostrar quem fez o quê.</p><input class="in wide" id="nameIn" type="text" maxlength="60" aria-label="Seu nome" style="width:100%"><div class="acts"><button class="btn" type="button" id="nameSkip">Agora não</button><button class="btn primary" type="button" id="nameOk">Usar este nome</button></div></div></div>
+<script id="finops-data" type="application/json">/*__FINOPS_DATA__*/</script>
+<script id="finops-state" type="application/json">/*__FINOPS_STATE__*/</script>
+<script>
+(function(){
+"use strict";
+/* Cópia do documento como foi aberto: base para gravar o progresso dentro do próprio arquivo. */
+var PRISTINE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+var TEMPLATE_VERSION="3.0.0";
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+var theme=store.get("aws-finops-audit:theme",null)||((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");
+document.documentElement.setAttribute("data-theme",theme);
+
+var D=null;
+try{var rawTxt=document.getElementById("finops-data").textContent.trim();if(rawTxt&&rawTxt.indexOf("__FINOPS_DATA__")<0)D=JSON.parse(rawTxt);}catch(e){D=null;}
+if(!D){document.getElementById("view").innerHTML="<h1>Relatório sem dados</h1><p class='lead'>Este é o template vazio. Gere o relatório com scripts/build_report.py.</p>";return;}
+["findings","versions","accounts","tags","inventory","services_without_rules"].forEach(function(k){if(!Array.isArray(D[k]))D[k]=[];});
+["costs","commitments","coverage","well_architected","finops","summaries","native"].forEach(function(k){if(!D[k]||typeof D[k]!=="object")D[k]={};});
+D.workloads=D.workloads||{eks:[],ecs:[]};D.history=D.history||null;
+
+/* ============ Estado gravado no arquivo ============ */
+function nowISO(){return new Date().toISOString();}
+function emptyState(){return {version:2,updated:null,items:{},journeys:[],cfg:null};}
+function normState(s){s=s||{};return {version:2,updated:s.updated||null,items:(s.items&&typeof s.items==="object"&&!Array.isArray(s.items))?s.items:{},
+  journeys:Array.isArray(s.journeys)?s.journeys.filter(function(j){return j&&j.id;}):[],cfg:s.cfg&&s.cfg.products?s.cfg:null};}
+function readEmbedded(){try{var t=document.getElementById("finops-state").textContent.trim();if(!t||t.indexOf("__FINOPS_STATE__")>=0)return emptyState();return normState(JSON.parse(t));}catch(e){return emptyState();}}
+function mergeState(a,b){var o=normState(JSON.parse(JSON.stringify(a)));b=normState(b);
+  Object.keys(b.items).forEach(function(k){var x=b.items[k],y=o.items[k];if(!y||String(x.at||"")>String(y.at||""))o.items[k]=x;});
+  var by={};o.journeys.forEach(function(j){by[j.id]=j;});b.journeys.forEach(function(j){var y=by[j.id];if(!y||String(j.updated||"")>String(y.updated||""))by[j.id]=j;});
+  o.journeys=Object.keys(by).map(function(k){return by[k];}).sort(function(p,q){return String(p.created||"").localeCompare(String(q.created||""));});
+  if(b.cfg&&(!o.cfg||String(b.cfg.at||"")>String(o.cfg.at||"")))o.cfg=b.cfg;
+  o.updated=[a.updated||"",b.updated||""].sort().pop()||null;return o;}
+function canon(s){var it={};Object.keys(s.items).sort().forEach(function(k){it[k]=s.items[k];});return JSON.stringify({items:it,journeys:s.journeys,cfg:s.cfg});}
+var EMB=readEmbedded();
+var REPORT_KEY=D.accounts.map(function(a){return a.id;}).sort().join(",")||"sem-contas";
+var LKEY="aws-finops-audit:state:"+REPORT_KEY;
+var ST=mergeState(EMB,store.get(LKEY,null)||emptyState());
+var SAVED=canon(EMB);
+var FRAMED=(function(){try{return window.self!==window.top;}catch(e){return true;}})();
+var FS_OK=typeof window.showSaveFilePicker==="function"&&!FRAMED;
+var FILE_HANDLE=null,LAST_SAVE=null;
+var HKEY="file:"+location.pathname;
+function user(){return store.get("aws-finops-audit:user","")||"";}
+function dirty(){return canon(ST)!==SAVED;}
+function touch(){ST.updated=nowISO();store.set(LKEY,ST);refreshSave();}
+function stateJSON(){return JSON.stringify(ST).replace(/</g,"\\u003c");}
+function buildHTML(){var js=stateJSON();return PRISTINE.replace(/(<script id="finops-state" type="application\/json">)([\s\S]*?)(<\/script>)/,function(m,a,b,c){return a+js+c;});}
+function fileName(){var n="";try{n=decodeURIComponent((location.pathname||"").split("/").pop()||"");}catch(e){}return /\.html?$/i.test(n)?n:"relatorio-finops-aws.html";}
+function idb(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error("sem IndexedDB"));var r=indexedDB.open("aws-finops-audit",1);r.onupgradeneeded=function(){r.result.createObjectStore("handles");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction("handles","readonly").objectStore("handles").get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){rej(q.error);};});});}
+function idbSet(k,v){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction("handles","readwrite");t.objectStore("handles").put(v,k);t.oncomplete=function(){res(true);};t.onerror=function(){rej(t.error);};});});}
+function writeHandle(hd,html){return hd.createWritable().then(function(w){return w.write(new Blob([html],{type:"text/html"})).then(function(){return w.close();});});}
+function markSaved(){SAVED=canon(ST);LAST_SAVE=new Date();refreshSave();}
+function saveToFile(forcePick){var html=buildHTML();
+  if(!FS_OK){downloadHTML(html);return Promise.resolve();}
+  var p=forcePick?Promise.resolve(null):(FILE_HANDLE?Promise.resolve(FILE_HANDLE):idbGet(HKEY).catch(function(){return null;}));
+  return p.then(function(hd){if(!hd)return null;
+    return hd.queryPermission({mode:"readwrite"}).then(function(st){return st==="granted"?st:hd.requestPermission({mode:"readwrite"});}).then(function(st){return st==="granted"?hd:null;}).catch(function(){return null;});
+  }).then(function(hd){if(hd)return hd;
+    return window.showSaveFilePicker({suggestedName:fileName(),types:[{description:"Relatório HTML",accept:{"text/html":[".html",".htm"]}}]}).then(function(nh){idbSet(HKEY,nh).catch(function(){});return nh;});
+  }).then(function(hd){return writeHandle(hd,html).then(function(){FILE_HANDLE=hd;markSaved();toast("Gravado no arquivo "+hd.name+".");});
+  }).catch(function(e){if(e&&e.name==="AbortError")return;if(!forcePick&&e&&/NotFound|InvalidState|NotAllowed|NoModification/.test(e.name||"")){FILE_HANDLE=null;return saveToFile(true);}downloadHTML(html);});}
+function downloadHTML(html){var ok=downloadBlob(fileName(),html,"text/html");
+  if(FRAMED){toast("Marcações guardadas neste navegador. Para gravar dentro do arquivo, abra o HTML direto no Chrome ou no Edge.");return;}
+  if(ok){markSaved();toast("Cópia baixada com as marcações. Substitua o arquivo original por ela, com o mesmo nome.");}
+  else toast("Este visualizador bloqueou o download. As marcações continuam guardadas neste navegador.");}
+function downloadBlob(name,content,type){try{var b=new Blob([content],{type:type});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},2000);return true;}catch(e){return false;}}
+function refreshSave(){var b=document.getElementById("saveBtn"),l=document.getElementById("saveLbl");if(!b)return;
+  if(FRAMED){b.classList.remove("dirty");b.textContent="Baixar cópia";l.textContent="";b.title="Neste visualizador as marcações ficam no navegador. Para gravar dentro do arquivo, abra o HTML localmente.";return;}
+  var d=dirty();b.classList.toggle("dirty",d);b.textContent=d?"Salvar":"Salvo";l.textContent=d?"alterações não gravadas":"";
+  b.title=d?"Grava marcações, notas, jornadas e ajustes dentro deste HTML.":"Tudo gravado no arquivo"+(LAST_SAVE?" às "+LAST_SAVE.toLocaleTimeString("pt-BR"):"")+".";}
+window.addEventListener("beforeunload",function(e){if(!FRAMED&&dirty()){e.preventDefault();e.returnValue="";}});
+
+/* ============ Utilidades ============ */
+function h(tag,attrs){var el=document.createElement(tag);attrs=attrs||{};for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;if(k==="class")el.className=v;else if(k==="text")el.textContent=v;else if(k==="html")el.innerHTML=v;else if(k.slice(0,2)==="on")el.addEventListener(k.slice(2),v);else if(v===true)el.setAttribute(k,"");else el.setAttribute(k,v);}for(var i=2;i<arguments.length;i++)add(el,arguments[i]);return el;}
+function add(el,c){if(c==null||c===false)return;if(Array.isArray(c)){c.forEach(function(x){add(el,x);});return;}if(typeof c==="string"||typeof c==="number"){el.appendChild(document.createTextNode(String(c)));return;}el.appendChild(c);}
+function svgEl(tag,attrs){var el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(var k in attrs)el.setAttribute(k,attrs[k]);return el;}
+function sum(a,f){return a.reduce(function(s,x){var v=f?f(x):x;return s+(isFinite(v)?Number(v):0);},0);}
+function uniq(a){var o={},r=[];a.forEach(function(x){if(x!=null&&x!==""&&!o[x]){o[x]=1;r.push(x);}});return r;}
+function nfmt(v,d){return Number(v).toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function num(v){return v==null||!isFinite(v)?"—":nfmt(v);}
+function pct(v,d){return v==null||!isFinite(v)?"—":nfmt(v,d||0)+"%";}
+function sgn(v,d){return v==null||!isFinite(v)?"—":(v>=0?"+":"")+pct(v,d==null?1:d);}
+function pl(n,s,p){return num(n)+" "+(n===1?s:p);}
+function dm(iso){if(!iso)return "—";var p=String(iso).slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]:iso;}
+function dmy(iso){if(!iso)return "—";var p=String(iso).slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso;}
+var MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+var MES_L=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function mlabel(m){var p=String(m||"").split("-");return p.length>1?MES[+p[1]-1]+"/"+p[0].slice(2):m||"—";}
+function mlong(m){var p=String(m||"").split("-");return p.length>1?MES_L[+p[1]-1]:m||"—";}
+function daysBetween(a,b){return Math.round((new Date(String(b).slice(0,10))-new Date(String(a).slice(0,10)))/864e5);}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},4200);}
+function copyText(txt){function fb(){var ta=h("textarea",{style:"position:fixed;left:-9999px"});ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado.");}catch(e){toast("Não foi possível copiar.");}ta.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast("Copiado.");},fb);else fb();}
+function csvCell(v){v=v==null?"":String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function toCSV(cols,rows){return "﻿"+[cols.map(function(c){return csvCell(c[0]);}).join(";")].concat(rows.map(function(r){return cols.map(function(c){var v=c[1](r);return csvCell(typeof v==="number"?String(v).replace(".",","):v);}).join(";");})).join("\n");}
+function md(src){var box=h("div",{class:"md"});var list=null;String(src||"").split("\n").forEach(function(line){var l=line.trim();
+  function inline(t){var e=h("span",{});t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(function(p){if(/^\*\*.*\*\*$/.test(p))e.appendChild(h("b",{},p.slice(2,-2)));else if(/^`.*`$/.test(p))e.appendChild(h("code",{},p.slice(1,-1)));else if(p)e.appendChild(document.createTextNode(p));});return e;}
+  if(/^#{1,4} /.test(l)){list=null;box.appendChild(h("h3",{},inline(l.replace(/^#+ /,""))));}
+  else if(/^[-*] /.test(l)){if(!list){list=h("ul",{});box.appendChild(list);}list.appendChild(h("li",{},inline(l.slice(2))));}
+  else if(l){list=null;box.appendChild(h("p",{},inline(l)));}else list=null;});return box;}
+
+/* ============ Rótulos ============ */
+var SEV=["CRITICAL","HIGH","MEDIUM","LOW","INFO"];
+var SEV_L={CRITICAL:"Crítica",HIGH:"Alta",MEDIUM:"Média",LOW:"Baixa",INFO:"Informativa"};
+var CAT_L={idle:"Ociosos e órfãos",rightsizing:"Dimensionamento",modernization:"Modernização",pricing_model:"Compromissos e Spot",scheduling:"Agendamento",storage:"Armazenamento e retenção",data_transfer:"Transferência de dados",lifecycle:"Versões e EOL",governance:"Governança e alocação",architecture:"Arquitetura",hygiene:"Higiene"};
+var PATH_L={iac:"IaC ou pipeline",gmud:"GMUD",manual:"Manual"};
+var HOR=["quick_win","d30_60","d60_90","backlog"];
+var HOR_L={quick_win:"Até 30 dias",d30_60:"De 30 a 60 dias",d60_90:"De 60 a 90 dias",backlog:"Sem prazo"};
+var SRC_L={rule:"regra automática",ai:"análise aprofundada",compute_optimizer:"Compute Optimizer",cost_optimization_hub:"Cost Optimization Hub",cost_explorer:"Cost Explorer",trusted_advisor:"Trusted Advisor"};
+var PRICE_L={referencia:"tabela de referência da skill","tabela AWS":"tabela de preços da AWS","cost explorer":"Cost Explorer","compute optimizer":"Compute Optimizer",ia:"análise aprofundada"};
+var VST=["EXTENDED","UNSUPPORTED","DEPRECATED","ENDING_SOON","ANNOUNCED","UNKNOWN","STANDARD"];
+var VST_L={STANDARD:"Suporte padrão",ENDING_SOON:"Termina em breve",EXTENDED:"Extended Support pago",DEPRECATED:"Sem suporte, depreciado",UNSUPPORTED:"Sem suporte",ANNOUNCED:"Fim anunciado",UNKNOWN:"Sem data"};
+var VST_SEV={EXTENDED:"CRITICAL",UNSUPPORTED:"HIGH",DEPRECATED:"HIGH",ENDING_SOON:"MEDIUM",ANNOUNCED:"LOW",UNKNOWN:"INFO",STANDARD:"INFO"};
+var VSRC_L={api:"API da AWS",tabela:"tabela da skill",regra:"tabela da skill",ia:"análise aprofundada"};
+var DT_L={nat_processing:"NAT Gateway, processamento",nat_hours:"NAT Gateway, horas",cross_az:"Entre zonas de disponibilidade",privatelink:"PrivateLink, processamento",tgw:"Transit Gateway",public_ipv4:"IPv4 público",cdn_egress:"CloudFront para a internet",inter_region:"Entre regiões",internet_egress:"Saída direta para a internet"};
+var WA_L={MEETS:"Atende",PARTIAL:"Parcial",NOT_MEETS:"Não atende",NOT_EVALUATED:"Não avaliado"};
+var WA_D={MEETS:"ok",PARTIAL:"part",NOT_MEETS:"bad",NOT_EVALUATED:""};
+var WA_TITLES={COST01:"Gerenciamento financeiro da nuvem",COST02:"Governança do uso",COST03:"Monitoramento de custo e uso",COST04:"Descomissionamento de recursos",COST05:"Custo na escolha de serviços",COST06:"Tipo, tamanho e quantidade de recursos",COST07:"Modelos de preço",COST08:"Transferência de dados",COST09:"Demanda e fornecimento",COST10:"Avaliação de novos serviços",COST11:"Custo do esforço"};
+var MAT_L={CRAWL:"Crawl",WALK:"Walk",RUN:"Run",NOT_EVALUATED:"Não avaliado"};
+var MAT_D={CRAWL:"bad",WALK:"warn",RUN:"ok",NOT_EVALUATED:""};
+var PHASE_L={INFORM:"Inform",OPTIMIZE:"Optimize",OPERATE:"Operate"};
+var ENV_ORD={PRD:0,HML:1,DEV:2,TOOLS:3,SANDBOX:4};
+
+/* ============ Escopo, moeda e orçamento ============ */
+var S={view:"resumo",prod:"",acc:"",squad:store.get("aws-finops-audit:squad",""),cur:store.get("aws-finops-audit:cur","USD"),q:"",stF:"abertos",cat:"",sev:"",via:"",open:{},
+  eks:"",dim:"",vq:"",vst:"",vDone:false,hq:"",iq:"",jDraft:null,jEdit:null,draft:null,mes:""};
+var CFG=null;
+function baseCfg(){var c=D.config?JSON.parse(JSON.stringify(D.config)):{rate:D.brl_rate||null,rateLabel:"",rateFrom:null,products:[],source:null};c.products=c.products||[];return c;}
+function loadCfg(){CFG=ST.cfg?JSON.parse(JSON.stringify(ST.cfg)):baseCfg();if(!CFG.rate)S.cur="USD";}
+loadCfg();
+var ACC={};D.accounts.forEach(function(a){ACC[a.id]=a;});
+function accName(id){var a=ACC[id];return a?a.alias:id;}
+function envTag(e){return h("span",{class:"env"},e||"?");}
+function accCell(id){var a=ACC[id];return h("span",{},envTag(a?a.env:"?"),a?a.alias:id);}
+function prodOf(id){return CFG.products.filter(function(p){return p.accounts.indexOf(id)>=0;})[0]||null;}
+function scopeProducts(){return CFG.products.filter(function(p){return !S.prod||p.id===S.prod;});}
+function scopeAccounts(){var ps=S.prod?scopeProducts():null;return D.accounts.filter(function(a){if(ps&&!ps.some(function(p){return p.accounts.indexOf(a.id)>=0;}))return false;if(S.acc&&a.id!==S.acc)return false;return true;});}
+function accIn(id){return scopeAccounts().some(function(a){return a.id===id;});}
+function curP(c){return (c||S.cur)==="BRL"?"R$ ":"US$ ";}
+function rate(){return S.cur==="BRL"&&CFG.rate?CFG.rate:1;}
+function conv(v){return v*rate();}
+function money(v,dec){if(v==null||!isFinite(v))return "—";return curP()+nfmt(conv(v),dec||0);}
+function kmoney(v){if(v==null||!isFinite(v))return "—";var x=conv(v);if(Math.abs(x)>=10000)return curP()+nfmt(x/1000,1)+" mil";return curP()+nfmt(x,0);}
+function inCur(v,c){return curP(c)+nfmt(v,0);}
+function toUSD(v,c){return c==="USD"?v:(CFG.rate?v/CFG.rate:0);}
+function accBudgetUSD(id){var p=prodOf(id);if(!p||!p.split||p.split[id]==null||p.split[id]==="")return null;return toUSD(Number(p.split[id]),p.budget.cur);}
+function prodBudgetUSD(p){return toUSD(Number(p.budget.value)||0,p.budget.cur);}
+function budgetScopeUSD(){if(S.acc){var b=accBudgetUSD(S.acc);if(b!=null)return b;var p=prodOf(S.acc);return p&&p.accounts.length===1?prodBudgetUSD(p):0;}if(S.prod)return sum(scopeProducts(),prodBudgetUSD);
+  var accs=scopeAccounts();return sum(CFG.products.filter(function(p){return p.accounts.some(function(id){return accs.some(function(a){return a.id===id;});});}),prodBudgetUSD);}
+function cost(id){return D.costs[id]||{};}
+function spendLast(accs){return sum(accs||scopeAccounts(),function(a){return cost(a.id).last_month_total;});}
+function spendPrev(accs){return sum(accs||scopeAccounts(),function(a){return cost(a.id).prev_month_total;});}
+function spendMtd(accs){return sum(accs||scopeAccounts(),function(a){return cost(a.id).mtd_total;});}
+function forecastEnd(accs){return sum(accs||scopeAccounts(),function(a){var f=cost(a.id).forecast||{};return f.month_end!=null?f.month_end:cost(a.id).mtd_total;});}
+function lastMonth(){var m=null;D.accounts.forEach(function(a){var x=cost(a.id).last_month;if(x&&(!m||x>m))m=x;});return m;}
+function savingsGoal(){var g=CFG.savingsGoal;return g&&g.value?{usd:toUSD(Number(g.value),g.cur||"USD"),by:g.by}:null;}
+
+/* ============ Dono do recurso (tags) ============ */
+var TIDX=null;function tagIndex(){if(TIDX)return TIDX;TIDX={};D.tags.forEach(function(t){TIDX[t.account_id+"|"+t.id]=t;if(t.name)TIDX[t.account_id+"|"+t.name]=t;});return TIDX;}
+var OWNER_KEY=(D.tag_policy&&(D.tag_policy.chaves_alocacao||[])[0])||"squad";
+function squadOf(f){var idx=tagIndex();var rs=f.resources||[];for(var i=0;i<rs.length;i++){var t=idx[f.account_id+"|"+rs[i].id]||idx[f.account_id+"|"+(rs[i].name||"")];if(t&&t.tags&&t.tags[OWNER_KEY])return t.tags[OWNER_KEY];}return "";}
+var SQ={};function fsq(f){if(SQ[f.id]==null)SQ[f.id]=squadOf(f);return SQ[f.id];}
+function squads(){return uniq(D.tags.map(function(t){return (t.tags||{})[OWNER_KEY];})).sort();}
+
+/* ============ Situação de cada item (histórico + marcação local) ============ */
+var HI=(D.history&&D.history.items)||{};
+var PREV_RUN=D.history?D.history.previous_run:null;
+function fkey(f){return "f:"+f.id;}
+function vkey(v){return "v:"+v.account_id+"|"+v.service+"|"+v.resource;}
+function ledgerOf(key){return HI[key.slice(2)]||HI[key]||null;}
+function dropped(f){var L=HI[f.id];return f.status==="FALSE_POSITIVE"||f.status==="WONT_FIX"||(L&&L.status==="descartado");}
+function stOf(key){var m=ST.items[key],L=ledgerOf(key);
+  if(m&&m.done)return {st:"wait",by:m.by,at:m.done_at||m.at,local:true};
+  if(L&&L.status==="aguardando"&&!(m&&m.done===false&&String(m.at||"")>String((L.marked||{}).at||"")))return {st:"wait",by:(L.marked||{}).by,at:(L.marked||{}).at};
+  if(L&&L.mark_failed)return {st:"fail",by:L.mark_failed.by,at:L.mark_failed.marked_at};
+  if(L&&L.reopened_at&&PREV_RUN&&String(L.reopened_at)>String(PREV_RUN)&&L.status==="aberto")return {st:"re"};
+  return {st:"open"};}
+function fst(f){return stOf(fkey(f));}
+function fopen(f){return !dropped(f)&&fst(f).st!=="wait";}
+function fwait(f){return !dropped(f)&&fst(f).st==="wait";}
+function counted(f){return fopen(f)&&f.in_total!==false;}
+function isNew(f){var L=HI[f.id];return !!(L&&PREV_RUN&&String(L.first_seen||"")>String(PREV_RUN));}
+function scopeFindings(){return D.findings.filter(function(f){if(!accIn(f.account_id))return false;if(S.squad&&fsq(f)!==S.squad)return false;return true;});}
+function scopeVersions(){return D.versions.filter(function(v){return accIn(v.account_id);});}
+function scopeTags(){return D.tags.filter(function(t){return accIn(t.account_id)&&(!S.squad||(t.tags||{})[OWNER_KEY]===S.squad);});}
+function savingsOf(F){return sum(F.filter(counted),function(f){return f.monthly_savings;});}
+function confirmedItems(){return Object.keys(HI).map(function(k){var x=HI[k];x._id=k;return x;}).filter(function(x){return (x.status==="confirmado"||x.status==="fechado_manual")&&accIn(x.account_id);});}
+function confirmedSum(){return sum(confirmedItems(),function(x){return x.savings_confirmed;});}
+function setMark(key,val,meta){var it=ST.items[key]||{};it.done=!!val;it.at=nowISO();if(val){it.done_at=it.at;it.by=user()||"sem nome";}Object.keys(meta||{}).forEach(function(k){it[k]=meta[k];});ST.items[key]=it;touch();}
+function setNote(key,text,meta){var it=ST.items[key]||{done:false};it.note=text;it.at=nowISO();Object.keys(meta||{}).forEach(function(k){it[k]=meta[k];});ST.items[key]=it;touch();}
+function fmeta(f){return {type:"finding",label:f.title,sev:f.severity,svc:f.service,acct:f.account_id,env:f.env,region:f.region,savings:f.monthly_savings};}
+function askName(then){if(user()){then();return;}var dlg=document.getElementById("nameDlg"),inp=document.getElementById("nameIn");dlg.classList.add("on");inp.value="";setTimeout(function(){inp.focus();},30);
+  function close(v){dlg.classList.remove("on");if(v)store.set("aws-finops-audit:user",v);document.getElementById("nameOk").onclick=null;document.getElementById("nameSkip").onclick=null;buildFoot();then();}
+  document.getElementById("nameOk").onclick=function(){close(inp.value.trim());};document.getElementById("nameSkip").onclick=function(){close("");};
+  inp.onkeydown=function(e){if(e.key==="Enter")close(inp.value.trim());if(e.key==="Escape")close("");};}
+function markFinding(f,val){askName(function(){setMark(fkey(f),val,fmeta(f));toast(val?(D.history?"Marcado como feito. A próxima coleta confirma se a mudança chegou à AWS.":"Marcado como feito. Grave o arquivo com Salvar."):"O item voltou para a fila.");render(true);});}
+function markVersion(v,val){askName(function(){setMark(vkey(v),val,{type:"version",label:v.service+" "+v.resource,acct:v.account_id,env:v.env,svc:v.service});toast(val?"Versão marcada como atualizada.":"Versão voltou para a fila.");render(true);});}
+
+/* ============ Ajuda ============ */
+var HELP={
+  figs:["Números do mês","Gasto do último mês fechado nas contas do escopo, ações abertas (quanto a fatura cai por mês se todas forem feitas), economia que a coleta já confirmou e parte do custo que tem dono."],
+  ledger:["Meta de economia","A barra mostra a economia confirmada pela coleta (verde), a marcada como feita que espera a próxima coleta (listrada) e o que falta para a meta definida em Orçamento e câmbio."],
+  next:["Próximo passo","A ação aberta com mais economia entre as que levam até 30 dias. Muda sozinha quando ela é feita."],
+  changes:["Desde a coleta anterior","Comparação com a coleta anterior registrada no histórico. Confirmado quer dizer que a coleta viu a mudança na AWS, com ou sem alguém marcar no relatório."],
+  kpis:["Indicadores","Valor atual, meta e a curva das últimas coletas guardadas no histórico. Metas vêm de config/politica-tags.json e config/orcamento.json."],
+  byacc:["Custo por conta","Último mês fechado e variação contra o mês anterior."],
+  bysquad:["Custo por squad","Custo direto mais a parte rateada do compartilhado. Detalhe na página Alocação."],
+  acoes:["Ações","Cada linha é uma mudança para fazer na AWS. Ao marcar Feito, o item espera a próxima coleta, que confirma a mudança e move o item para o Histórico. Itens sobre o mesmo recurso contam uma vez no total."],
+  detail:["Detalhe","Problema, análise com os números verificados, recomendação técnica e comandos. A skill só lê a AWS: quem aplica é a equipe, pela via indicada."],
+  top:["Recursos mais caros","Custo dos últimos 14 dias por recurso. Com os dados por recurso ligados no Cost Explorer o valor é o da fatura; sem eles, é uma estimativa pelo preço de referência."],
+  budgets:["Orçamentos","Gasto do mês até a coleta e previsão para o fim do mês, por produto e por conta. Acima de 100% o orçamento estoura."],
+  anom:["Anomalias","Desvios encontrados pelo Cost Anomaly Detection, com a causa provável."],
+  week:["Variação por serviço","Últimos 7 dias contra os 7 anteriores, pelo Cost Explorer."],
+  pauta:["Pauta da semana","Gerada a partir dos blocos desta página. Cabe em uma reunião de 15 minutos."],
+  close:["Fechamento por conta","Prévia a partir do Cost Explorer. A fatura oficial inclui impostos e créditos."],
+  fc:["Previsão","Previsão do Cost Explorer para os próximos 3 meses, com o intervalo de 80%."],
+  fva:["Previsto contra realizado","A última previsão registrada no histórico durante o mês, comparada com o valor fechado do mesmo mês."],
+  savm:["Fechados no mês","Itens que a coleta confirmou ou que foram fechados manualmente no mês escolhido."],
+  newm:["Novos no mês","Itens que apareceram pela primeira vez no mês escolhido."],
+  alloc:["Alocação","Custo direto vem das tags de alocação. O custo compartilhado, definido na política de tags, é rateado pelo peso do custo direto. Não alocado é o que não tem a tag."],
+  allocsrc:["Origem dos números","Cost Explorer quando a tag está ativada para alocação na conta pagadora. Sem isso, estimativa pelo preço de referência dos recursos com a tag."],
+  shared:["Custo compartilhado","Valores da tag marcados como compartilhados na política, antes do rateio."],
+  policy:["Política de tags","Chaves obrigatórias definidas pela equipe em config/politica-tags.json, com a regra de cada uma. Fora da regra conta tag presente com valor inválido."],
+  trend:["Evolução contra a meta","Percentual de recursos com todas as tags obrigatórias válidas, coleta a coleta."],
+  tagkey:["Por chave","Recursos com cada chave obrigatória válida."],
+  tagacc:["Por conta","Recursos com todas as chaves obrigatórias válidas, por conta."],
+  tagsq:["Por squad","Recursos de cada squad que têm todas as chaves obrigatórias."],
+  tagtype:["Por tipo","Tipos de recurso com mais pendências."],
+  creators:["Quem cria sem tag","Custo do último mês sem a primeira tag obrigatória, agrupado pela tag aws:createdBy (ativada na conta pagadora)."],
+  untag:["Maior custo sem tag","Recursos sem alguma tag obrigatória, do mais caro para o mais barato pelo preço de referência."],
+  cap:["Capacidade, pedido e uso","A barra inteira é a capacidade dos nós. A parte cinza é o que os pods pedem (requests) e a linha escura é o uso médio de 14 dias, pelo Container Insights."],
+  as:["Autoscaler","Detecção pelas tags do ASG e das instâncias. Funcionamento pelas atividades de escala dos últimos 14 dias."],
+  ns:["Namespaces","Pedido e uso de CPU por namespace, em % da capacidade do cluster, pelo Container Insights. Com Split Cost Allocation Data a AWS informa o custo de cada namespace."],
+  hidden:["Custo escondido","Custos do cluster que não aparecem como EKS na fatura."],
+  ecs:["Serviços ECS","Uso médio e máximo de CPU e memória dos serviços em 14 dias, pelas métricas padrão do ECS."],
+  ekscl:["Clusters","Nós, custo de referência dos nós e situação do autoscaler de cada cluster."],
+  hist:["Coletas","Uma linha por coleta. Confirmados são itens que sumiram porque a mudança chegou à AWS."],
+  cum:["Economia confirmada acumulada","Soma do que a coleta confirmou, coleta a coleta, contra a meta."],
+  conf:["Confirmados","Como a coleta confirmou: recurso removido, configuração alterada ou condição que deixou de existir. Marcado por fica vazio quando a correção foi feita sem passar pelo relatório."],
+  waitl:["Aguardando a coleta","Itens marcados como feitos. A próxima coleta confirma ou devolve para a fila."],
+  reop:["Reabertos","Itens que já tinham sido confirmados e voltaram a aparecer na coleta."],
+  failed:["Marcados que voltaram","Itens marcados como feitos, mas a coleta seguinte ainda encontrou o problema."],
+  export:["Levar as marcações","O histórico lê as marcações do HTML salvo ou do arquivo exportado aqui. Coloque o arquivo em historico/marcacoes/ no repositório antes da próxima coleta."],
+  "kpi-total":["Custo total","Soma das contas do escopo no último mês fechado, sem impostos e créditos, contra o orçamento de Orçamento e câmbio."],
+  "kpi-fva":["Previsto contra realizado","Previsão do Cost Explorer registrada no mês anterior, comparada com o valor fechado."],
+  "kpi-saved":["Economia confirmada","Soma mensal das correções que a coleta viu na AWS desde a primeira coleta registrada."],
+  "kpi-alloc":["Custo alocado","Parte do custo do último mês com a primeira chave de alocação preenchida."],
+  "kpi-tags":["Tags obrigatórias","Recursos com todas as chaves obrigatórias válidas, segundo a política da equipe."],
+  "kpi-orphans":["Recursos órfãos","Volumes soltos, IPs livres, load balancers sem destino, snapshots sem origem e afins."],
+  "kpi-sp":["Cobertura de Savings Plans","Parte do gasto elegível das contas PRD coberta por Savings Plans, pelo Cost Explorer."],
+  "kpi-eks":["Uso de CPU dos nós","Uso médio de CPU dos nós dos clusters EKS de PRD em 14 dias, pelo Container Insights."],
+  "kpi-age":["Idade dos itens abertos","Média de dias desde que cada item aberto apareceu pela primeira vez no histórico."],
+  "kpi-open":["Ações abertas","Economia mensal somada das ações abertas, sem dupla contagem."],
+  rate:["Câmbio","Taxa usada para mostrar os valores em reais. A AWS informa custos em dólar; use a taxa que a empresa fixou com a AWS para o período."],
+  prods:["Produtos","Cada produto junta as contas que dividem um orçamento. Uma conta pertence a um produto só."],
+  split:["Divisão por conta","Opcional. Quando preenchida, Semana e Fechamento do mês comparam cada conta com a sua parte do orçamento."],
+  goal:["Meta de economia","Economia mensal que a equipe quer confirmar até a data. Aparece na barra do Resumo e no Histórico."],
+  me:["Seu nome","Fica registrado junto de cada marcação. Guardado só neste navegador."],
+  cfgjson:["Arquivo de configuração","Conteúdo de config/orcamento.json. Versionado no repositório, ele vale para todas as coletas e para todas as pessoas."],
+  cmp:["Como fica","Gasto do último mês de cada produto contra o orçamento mensal, nas duas moedas."],
+  costtrend:["Evolução mensal","Custo por conta nos últimos meses, sem créditos, reembolsos e impostos."],
+  costsvc:["Serviços","Maiores serviços no último mês fechado."],
+  costreg:["Regiões","Custo do último mês por região. Global reúne serviços sem região, como Route 53 e CloudFront."],
+  costday:["Custo diário","Últimos 30 dias, somando as contas do escopo."],
+  norule:["Serviços sem regra automática","Serviços com gasto relevante que a análise aprofundada precisa cobrir."],
+  spcov:["Cobertura e utilização","Cobertura: parte do gasto elegível coberta por Savings Plans. Utilização: parte do compromisso que foi usada."],
+  sprec:["Recomendações do Cost Explorer","Compras sugeridas a partir dos últimos 30 dias de uso."],
+  spact:["Compromissos ativos","Savings Plans e reservas vigentes, com a data de fim."],
+  steady:["Base estável","Recursos ligados sem interrupção há mais de 30 dias pagando on-demand. É o que sustenta um compromisso."],
+  dtcat:["Por tipo de tráfego","Custo de rede do último mês, classificado pelos usage types do Cost Explorer."],
+  dtut:["Usage types de rede","Linhas da fatura que compõem o custo de rede, com o volume."],
+  related:["Ações ligadas","Ações abertas desta página. Elas também aparecem em Ações."],
+  vers:["Versões","Engines, runtimes e plataformas com a situação de suporte. Marque quando o upgrade estiver feito; a coleta seguinte confirma."],
+  vcost:["Extended Support por serviço","Custo extra mensal das versões fora do suporte padrão."],
+  wa:["Well-Architected","Pilar Otimização de Custos, COST01 a COST11, por conta, a partir das ações ligadas a cada prática e da análise aprofundada."],
+  waother:["Outros pilares","Impactos das recomendações em segurança, confiabilidade e operação."],
+  finops:["FinOps Framework","Fase e maturidade por capacidade. Crawl: inicial e reativo. Walk: processo definido em parte do parque. Run: automatizado e com metas."],
+  accs:["Contas analisadas","Conta, perfil, regiões, data da coleta e se a análise aprofundada rodou."],
+  tools:["Ferramentas nativas","Situação das ferramentas da AWS em cada conta."],
+  gaps:["Lacunas de cobertura","Leituras que falharam. O que aparece aqui não foi avaliado."],
+  inv:["Recursos encontrados","Contagem por serviço e tipo em cada conta."],
+  method:["Método","Como os dados foram coletados e calculados e quais são os limites."],
+  summary:["Resumo da análise","Texto da análise aprofundada, por conta e consolidado."],
+  jor:["Jornada","Junte recursos por pares chave e valor das tags para ver custo estimado, ações e versões de uma jornada de negócio."],
+  jbuild:["Montar jornada","Escolha as tags. Todas as chaves (E) exige todas; qualquer tag (OU) aceita uma delas. Gravar jornada guarda o conjunto no próprio arquivo."],
+  jcost:["Custo estimado","Preço de referência dos recursos com o conjunto de tags. Não é o valor da fatura."]
+};
+var pop=document.getElementById("pop");
+function help(k){return h("button",{class:"help",type:"button","data-help":k,"aria-label":"O que é isto?"},"?");}
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".help"):null;
+  if(b){e.stopPropagation();var it=HELP[b.getAttribute("data-help")]||["Ajuda","Sem texto."];document.getElementById("popT").textContent=it[0];document.getElementById("popB").textContent=it[1];pop.classList.add("on");
+    var r=b.getBoundingClientRect();var w=Math.min(360,innerWidth-20);var x=Math.min(innerWidth-w-10,Math.max(10,r.left-12));pop.style.left=x+"px";pop.style.top=(r.bottom+8)+"px";var pr=pop.getBoundingClientRect();if(pr.bottom>innerHeight-10)pop.style.top=Math.max(10,r.top-pr.height-8)+"px";return;}
+  if(pop.classList.contains("on")&&!pop.contains(e.target))pop.classList.remove("on");},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")pop.classList.remove("on");});
+
+/* ============ Gráficos ============ */
+var DRAW=[];
+function spark(vals,opt){opt=opt||{};vals=vals.filter(function(v){return v!=null&&isFinite(v);});if(vals.length<2)return h("span",{class:"faint small"},vals.length?"uma coleta":"sem histórico");
+  var W=opt.w||96,H=opt.h||24,p=3;var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);var mean=(mn+mx)/2,minR=Math.max(Math.abs(mean)*0.25,2);if(mx-mn<minR){mn=mean-minR/2;mx=mean+minR/2;}
+  var s=svgEl("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H,class:"spark","aria-hidden":"true"});
+  var pts=vals.map(function(v,i){return [p+i*(W-2*p)/(vals.length-1),H-p-(v-mn)/(mx-mn)*(H-2*p)];});
+  s.appendChild(svgEl("polyline",{points:pts.map(function(q){return q.join(",");}).join(" "),fill:"none",stroke:"var(--ink2)","stroke-width":1.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  var l=pts[pts.length-1];s.appendChild(svgEl("circle",{cx:l[0],cy:l[1],r:2.5,fill:"var(--ink)"}));return s;}
+function niceTicks(lo,hi){if(!(hi>lo))return [lo];var raw=(hi-lo)/4,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;var t=[];for(var v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)t.push(v);return t;}
+function lineChart(cfg){var box=h("div",{class:"chart"});
+  function draw(){box.innerHTML="";var W=Math.max(300,box.clientWidth||640),H=cfg.height||200,m={l:cfg.leftPad||78,r:cfg.rightPad||16,t:14,b:26};var n=cfg.labels.length;
+    var all=[];cfg.series.forEach(function(s){s.values.forEach(function(v){if(v!=null&&isFinite(v))all.push(v);});});if(cfg.band)cfg.band.forEach(function(b){if(b){all.push(b[0]);all.push(b[1]);}});if(cfg.goal)all.push(cfg.goal.v);
+    if(!all.length){box.appendChild(h("p",{class:"empty"},cfg.empty||"Sem dados."));return;}
+    var lo=cfg.yMin!=null?cfg.yMin:Math.min.apply(null,all),hi=cfg.yMax!=null?cfg.yMax:Math.max.apply(null,all);if(hi===lo){hi=lo+1;}var pad=(hi-lo)*0.08||1;if(cfg.yMin==null)lo-=pad;if(cfg.yMax==null)hi+=pad;
+    var X=function(i){return m.l+(n<=1?(W-m.l-m.r)/2:i*(W-m.l-m.r)/(n-1));},Y=function(v){return H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b);};
+    var s=svgEl("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.aria||""});
+    niceTicks(lo,hi).forEach(function(v){s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:"var(--line)"}));var t=svgEl("text",{x:m.l-10,y:Y(v)+4,"text-anchor":"end"});t.textContent=cfg.yFmt(v);s.appendChild(t);});
+    var every=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-m.l-m.r)/56))));
+    cfg.labels.forEach(function(lb,i){if(i%every&&i!==n-1)return;var t=svgEl("text",{x:X(i),y:H-8,"text-anchor":"middle"});t.textContent=lb;s.appendChild(t);});
+    if(cfg.band){var up="",dn="";var idx=[];cfg.band.forEach(function(b,i){if(b)idx.push(i);});idx.forEach(function(i,j){up+=(j?" L ":"M ")+X(i)+" "+Y(cfg.band[i][1]);});idx.slice().reverse().forEach(function(i){dn+=" L "+X(i)+" "+Y(cfg.band[i][0]);});if(idx.length)s.appendChild(svgEl("path",{d:up+dn+" Z",fill:"var(--soft)",stroke:"none"}));}
+    if(cfg.goal){var g=cfg.goal;s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:Y(g.v),y2:Y(g.v),stroke:"var(--ink)","stroke-dasharray":"2 3","stroke-width":1}));var gt=svgEl("text",{x:g.left?m.l+6:W-m.r,y:Y(g.v)-6,"text-anchor":g.left?"start":"end",style:"fill:var(--ink);font-size:11.5px"});gt.textContent=g.label;s.appendChild(gt);}
+    cfg.series.forEach(function(se){var d="";se.values.forEach(function(v,i){if(v==null||!isFinite(v))return;d+=(d?" L ":"M ")+X(i)+" "+Y(v);});s.appendChild(svgEl("path",{d:d,fill:"none",stroke:se.color,"stroke-width":se.width||2,"stroke-dasharray":se.dash||"","stroke-linejoin":"round"}));
+      if(!se.noDots)se.values.forEach(function(v,i){if(v==null||!isFinite(v))return;var c=svgEl("circle",{cx:X(i),cy:Y(v),r:3,fill:se.color,stroke:"var(--page)","stroke-width":1.5});var tt=svgEl("title",{});tt.textContent=(se.name?se.name+", ":"")+cfg.labels[i]+": "+cfg.yFmt(v);c.appendChild(tt);s.appendChild(c);});
+      if(se.endLabel){var li=se.values.length-1;while(li>0&&se.values[li]==null)li--;var near=X(li)+90>W;var et=svgEl("text",{x:near?X(li)-6:X(li)+8,y:Y(se.values[li])+(near?-10:4),"text-anchor":near?"end":"start",style:"fill:var(--ink);font-size:12px;font-weight:600"});et.textContent=se.endLabel;s.appendChild(et);}});
+    box.appendChild(s);}
+  DRAW.push(draw);return box;}
+var GRAY=["var(--ink)","var(--ink2)","var(--bar2)","var(--ink3)","var(--bar)"];
+function legend(items){return h("div",{class:"legend-inline"},items.map(function(it){return h("span",{},h("i",{class:it.box?"box":null,style:"background:"+it.color+(it.dash?";height:0;border-top:2px dashed "+it.color+";background:transparent":"")+(it.box?";box-shadow:inset 0 0 0 1px var(--line2)":"")}),it.label);}));}
+function bars(rows,opt){opt=opt||{};if(!rows.length)return h("p",{class:"empty"},opt.empty||"Sem dados.");var mx=opt.max||Math.max.apply(null,rows.map(function(r){return r.v||0;}))||1;
+  return h("div",{class:"tw"},h("table",{},h("tbody",{},rows.map(function(r){return h("tr",{},h("td",{style:"width:38%"},h("div",{},r.label),r.sub?h("div",{class:"d"},r.sub):null),h("td",{},h("div",{class:"inbar"},h("span",{style:"width:"+Math.max(0,Math.min(100,(r.v||0)/mx*100))+"%;background:"+(r.color||"var(--bar2)")}))),h("td",{class:"n num",style:"width:22%"},r.txt),opt.delta?h("td",{class:"n num small "+(r.up?"up":"muted"),style:"width:12%"},r.txt2||""):null);}))));}
+function simpleTable(cols,rows,opt){opt=opt||{};if(!rows.length)return h("p",{class:"empty"},opt.empty||"Nada aqui.");
+  return h("div",{class:"tw"},h("table",{class:opt.cls||null},h("thead",{},h("tr",{},cols.map(function(c){return h("th",{class:c.num?"n":null},c.label,c.help?help(c.help):null);}))),
+    h("tbody",{},rows.map(function(r){return h("tr",{},cols.map(function(c){return h("td",{class:(c.num?"n num":"")+(c.cls?" "+c.cls:"")},c.render?c.render(r):r[c.key]);}));}))));}
+
+/* ============ Componentes ============ */
+function section(title,helpKey,body,aside){return h("section",{},h("h2",{},title,helpKey?help(helpKey):null,aside?h("span",{class:"aside"},aside):null),body);}
+function lead(nodes){return h("p",{class:"lead"},nodes);}
+function sev(s){return h("span",{class:"sev "+s},SEV_L[s]||s);}
+function stCell(f){var s=fst(f);if(dropped(f))return h("span",{class:"faint small"},"Descartado");
+  if(s.st==="wait")return h("span",{class:"st wait"},"Feito, aguardando a coleta",s.by||s.at?h("div",{class:"faint small"},[s.by,s.at?dm(s.at):null].filter(Boolean).join(", ")):null);
+  if(s.st==="fail")return h("span",{class:"st re"},"Marcado, mas voltou",h("div",{class:"faint small"},(s.by?s.by+", ":"")+(s.at?dm(s.at):"")));
+  if(s.st==="re")return h("span",{class:"st re"},"Reaberto");
+  if(isNew(f))return h("span",{class:"small muted"},"Novo");
+  if(f.carried)return h("span",{class:"faint small"},"Da análise anterior");
+  return h("span",{class:"faint"},"");}
+function savTxt(f){var star=f.in_total===false&&f.monthly_savings?" *":"";if(f.monthly_savings)return h("span",{title:star?"Não soma no total: o mesmo recurso já conta em outra ação.":null},money(f.monthly_savings)+star);if(f.cost_avoidance)return h("span",{class:"muted"},"evita "+money(f.cost_avoidance));return h("span",{class:"faint"},"—");}
+function codeBlock(c){return h("div",{class:"code"},h("pre",{},c),h("button",{class:"btn sm",type:"button",onclick:function(e){e.stopPropagation();copyText(c);}},"Copiar"));}
+function detail(f){var dl=h("dl",{class:"dl"});function row(k,v){if(v==null||v===""||(Array.isArray(v)&&!v.length))return;dl.appendChild(h("dt",{},k));dl.appendChild(h("dd",{},v));}
+  row("Problema",f.description);
+  row("Análise",[f.analysis?h("p",{},f.analysis):null,f.analysis_extra?h("p",{},f.analysis_extra):null,f.evidence?h("p",{class:"faint small"},f.evidence):null]);
+  row("Recomendação",f.recommendation?h("p",{},h("b",{},f.recommendation)):null);
+  row("Passos",(f.steps||[]).length?h("ol",{style:"margin:0;padding-left:18px"},f.steps.map(function(s){return h("li",{},s);})):null);
+  row("Como aplicar",(f.implementation||[]).length?h("div",{},f.implementation.map(codeBlock),h("div",{class:"faint small"},"Comandos para a equipe rodar pela via indicada ("+(PATH_L[f.execution_path]||f.execution_path)+"). A skill só lê a AWS.")):null);
+  var rs=f.resources||[];row("Recursos",rs.length?h("div",{class:"small"},rs.slice(0,20).map(function(r){return h("div",{},h("span",{class:"mono"},r.id),r.name&&r.name!==r.id?" "+r.name:"",r.detail?h("span",{class:"muted"}," ("+r.detail+")"):null);}),rs.length>20?h("div",{class:"faint"},"e mais "+(rs.length-20)):null):null);
+  var sq=fsq(f);row("Dono",sq?OWNER_KEY+" "+sq+", pela tag do recurso":"Sem dono: o recurso não tem a tag "+OWNER_KEY+".");
+  var base=[f.region,SRC_L[f.source]||f.source,f.pricing_source?"preço: "+(PRICE_L[f.pricing_source]||f.pricing_source):null,f.confidence?"confiança "+({LOW:"baixa",MEDIUM:"média",HIGH:"alta"}[f.confidence]||f.confidence):null].filter(Boolean).join(", ");
+  row("Base",base);
+  var refs=f.refs||{};var rl=[].concat((refs.waf||[]).map(function(x){return "Well-Architected "+x;}),(refs.finops||[]).map(function(x){return "FinOps: "+noAmp(x);}));
+  row("Referências",rl.length||(refs.docs||[]).length?h("div",{class:"small"},rl.join("; "),(refs.docs||[]).map(function(u){return h("div",{},h("a",{href:u,target:"_blank",rel:"noopener"},u));})):null);
+  var L=HI[f.id];var hist=[];if(L){hist.push("Apareceu na coleta de "+dmy(L.first_seen)+".");if(L.previous_close&&L.reopened_at)hist.push("Foi fechado em "+dmy(L.previous_close.at)+" ("+(L.previous_close.reason||"")+") e voltou em "+dmy(L.reopened_at)+".");
+    if(L.mark_failed)hist.push("Marcado como feito"+(L.mark_failed.by?" por "+L.mark_failed.by:"")+" em "+dmy(L.mark_failed.marked_at)+", mas a coleta de "+dmy(L.mark_failed.at)+" ainda encontrou o problema.");
+    if(L.unverified_at)hist.push("A coleta de "+dmy(L.unverified_at)+" não conseguiu verificar este item (falha de leitura).");}
+  var s=fst(f);if(s.st==="wait")hist.push("Marcado como feito"+(s.by?" por "+s.by:"")+(s.at?" em "+dmy(s.at):"")+". A próxima coleta confirma.");
+  if(f.carried)hist.push("Item da análise aprofundada de uma coleta anterior. Fica aberto até alguém marcar.");
+  row("Histórico do item",hist.length?hist.join(" "):null);
+  var key=fkey(f);var cur=(ST.items[key]||{}).note||"";var ta=h("textarea",{class:"note-in","aria-label":"Nota do item",placeholder:"Nota para a equipe: PR, GMUD, motivo para não fazer"});ta.value=cur;
+  ta.addEventListener("click",function(e){e.stopPropagation();});ta.addEventListener("change",function(){setNote(key,ta.value,fmeta(f));toast("Nota guardada. Grave o arquivo com Salvar.");});
+  row("Nota",ta);
+  return dl;}
+function itemRow(f,key,cols){var open=S.open[key]===f.id;var s=fst(f);var cb=h("input",{type:"checkbox","aria-label":"Marcar como feito: "+f.title});cb.checked=s.st==="wait";cb.disabled=dropped(f);
+  cb.addEventListener("click",function(e){e.stopPropagation();});cb.addEventListener("change",function(){markFinding(f,cb.checked);});
+  var sub=(f.resources||[]).length?((f.resources[0].name||f.resources[0].id)+(f.resources.length>1?" e mais "+(f.resources.length-1):"")+(f.resources[0].detail?", "+f.resources[0].detail:"")):(f.service||"");
+  var tr=h("tr",{class:"row"+(open?" open":"")+(s.st==="wait"||dropped(f)?" done":""),tabindex:"0"},
+    h("td",{class:"cb"},cb),
+    h("td",{},h("div",{class:"t"},f.title),h("div",{class:"d"},sub)),
+    cols.indexOf("sev")>=0?h("td",{},sev(f.severity)):null,
+    cols.indexOf("env")>=0?h("td",{style:"white-space:nowrap"},envTag(f.env),h("span",{class:"small muted"},fsq(f)||"sem dono")):null,
+    cols.indexOf("st")>=0?h("td",{},stCell(f)):null,
+    cols.indexOf("via")>=0?h("td",{class:"small muted",style:"white-space:nowrap"},PATH_L[f.execution_path]||f.execution_path):null,
+    h("td",{class:"n num"},savTxt(f)));
+  function tog(){S.open[key]=open?null:f.id;render(true);}
+  tr.addEventListener("click",tog);tr.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();tog();}});
+  var out=[tr];if(open)out.push(h("tr",{class:"detail"},h("td",{colspan:String(cols.length+3)},detail(f))));return out;}
+function itemsTable(list,key,cols,empty,groupBy,order){if(!list.length)return h("p",{class:"empty"},empty||"Nada aqui.");
+  var heads={sev:"Criticidade",env:"Conta e squad",st:"Situação",via:"Via"};
+  var t=h("table",{},h("thead",{},h("tr",{},h("th",{class:"cb"},h("span",{class:"faint"},"Feito")),h("th",{},"Ação"),cols.map(function(c){return h("th",{},heads[c]);}),h("th",{class:"n"},"Economia por mês"))),
+    h("tbody",{},groupBy?groupRows(list,key,cols,groupBy,order):list.map(function(f){return itemRow(f,key,cols);})));
+  return h("div",{class:"tw"},t);}
+function groupRows(list,key,cols,g,order){var out=[];var keys=[];list.forEach(function(f){var k=g(f);if(keys.indexOf(k)<0)keys.push(k);});if(order)keys.sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
+  keys.forEach(function(k){var L=list.filter(function(f){return g(f)===k;});out.push(h("tr",{class:"grp"},h("td",{colspan:String(cols.length+3)},k,h("span",{},pl(L.length,"item","itens")+", "+money(savingsOf(L))+" por mês"))));L.forEach(function(f){out.push(itemRow(f,key,cols));});});return out;}
+function prioSort(a,b){var pa=a.priority||9999,pb=b.priority||9999;if(pa!==pb)return pa-pb;var x=SEV.indexOf(a.severity),y=SEV.indexOf(b.severity);if(x!==y)return x-y;return ((b.monthly_savings||0)+(b.cost_avoidance||0))-((a.monthly_savings||0)+(a.cost_avoidance||0));}
+function relatedList(F,key){var open=F.filter(fopen).sort(prioSort);return itemsTable(open.slice(0,40),key,["sev","env","via"],"Nenhuma ação aberta aqui.");}
+
+/* ============ Indicadores ============ */
+var RUNS=(D.history&&D.history.runs)||[];
+var METAS=(CFG&&CFG.goals)||(D.config&&D.config.goals)||{};
+function runVals(k){var v=RUNS.map(function(r){return (r.kpis||{})[k];}).filter(function(x){return x!=null;});if(!v.length&&D.kpis_now&&D.kpis_now[k]!=null)v=[D.kpis_now[k]];return v.slice(-8);}
+function fva(month,accs){if(!month||!RUNS.length)return null;accs=accs||scopeAccounts();var ids=accs.map(function(a){return a.id;});
+  var inM=RUNS.filter(function(r){return String(r.at).slice(0,7)===month;});if(!inM.length)return null;var last=inM[inM.length-1];
+  var prev=sum(ids,function(id){return ((last.accounts||{})[id]||{}).forecast_month_end;});
+  var real=sum(accs.filter(function(a){return cost(a.id).last_month===month;}),function(a){return cost(a.id).last_month_total;});
+  if(!prev||!real)return null;return {prev:prev,real:real,dev:(real/prev-1)*100,at:last.at};}
+function openAge(){var last=D.history?D.history.last_run:null;if(!last)return null;var F=scopeFindings().filter(fopen);var ages=F.map(function(f){var L=HI[f.id];return L&&L.first_seen?daysBetween(L.first_seen,last):null;}).filter(function(x){return x!=null;});return ages.length?sum(ages)/ages.length:null;}
+function kpiRows(){var K=D.kpis_now||{};var rows=[];var B=budgetScopeUSD();var sp=spendLast();
+  rows.push({k:"Custo total AWS no mês",help:"kpi-total",v:kmoney(sp),goal:B?"orçamento de "+kmoney(B):"sem orçamento",ok:B?sp<=B:null,s:runVals("spend_last_month"),lower:true});
+  var fv=fva(lastMonth());var gd=METAS.desvio_previsao_pct;
+  rows.push({k:"Previsto contra realizado ("+mlabel(lastMonth())+")",help:"kpi-fva",v:fv?sgn(fv.dev):"—",goal:fv?(gd?"até ±"+gd+"%":"sem meta definida"):"precisa de uma previsão registrada no mês",ok:fv&&gd?Math.abs(fv.dev)<=gd:null,s:null});
+  var g=savingsGoal();var cs=confirmedSum();
+  var late=g&&g.by&&String(D.generated_at).slice(0,10)>g.by;rows.push({k:"Economia confirmada acumulada",help:"kpi-saved",v:D.history?money(cs)+" por mês":"—",goal:g?kmoney(g.usd)+(g.by?" até "+mlabel(g.by):""):(D.history?"sem meta definida":"precisa do histórico"),ok:g&&D.history?(cs>=g.usd?true:late?false:null):null,s:runVals("confirmed_cum"),note:g&&D.history&&cs<g.usd&&!late?"faltam "+kmoney(g.usd-cs):null});
+  var al=firstAlloc();var gp=(D.tag_policy&&D.tag_policy.meta)||{};
+  rows.push({k:"Custo alocado a uma "+(al?al.key:OWNER_KEY),help:"kpi-alloc",v:al&&al.d.pct_allocated!=null?pct(al.d.pct_allocated,1):"—",goal:gp.percentual?pct(gp.percentual):"sem meta definida",ok:gp.percentual&&al&&al.d.pct_allocated!=null?al.d.pct_allocated>=gp.percentual:null,s:runVals("alloc_pct")});
+  var tc=D.tag_compliance;
+  rows.push({k:"Recursos com as tags obrigatórias",help:"kpi-tags",v:tc&&tc.pct!=null?pct(tc.pct,1):"—",goal:tc&&tc.goal?pct(tc.goal)+(tc.goal_date?" até "+dmy(tc.goal_date):""):(tc?"sem meta definida":"sem política de tags"),ok:tc&&tc.goal?tc.pct>=tc.goal:null,s:runVals("tags_pct")});
+  rows.push({k:"Recursos órfãos",help:"kpi-orphans",v:num(K.orphans),goal:METAS.orfaos!=null?"até "+num(METAS.orfaos):"sem meta definida",ok:METAS.orfaos!=null?K.orphans<=METAS.orfaos:null,s:runVals("orphans"),lower:true});
+  rows.push({k:"Cobertura de Savings Plans (PRD)",help:"kpi-sp",v:pct(K.sp_coverage_prd),goal:METAS.cobertura_sp_prd?pct(METAS.cobertura_sp_prd)+" ou mais":"sem meta definida",ok:METAS.cobertura_sp_prd&&K.sp_coverage_prd!=null?K.sp_coverage_prd>=METAS.cobertura_sp_prd:null,s:runVals("sp_coverage_prd")});
+  rows.push({k:"Uso de CPU dos nós EKS (PRD)",help:"kpi-eks",v:K.eks_cpu_prd!=null?pct(K.eks_cpu_prd):"—",goal:K.eks_cpu_prd==null?"precisa do Container Insights":(METAS.cpu_nos_eks_prd?pct(METAS.cpu_nos_eks_prd)+" ou mais":"sem meta definida"),ok:METAS.cpu_nos_eks_prd&&K.eks_cpu_prd!=null?K.eks_cpu_prd>=METAS.cpu_nos_eks_prd:null,s:runVals("eks_cpu_prd")});
+  var age=openAge();
+  rows.push({k:"Idade média dos itens abertos",help:"kpi-age",v:age!=null?num(Math.round(age))+" dias":"—",goal:METAS.idade_media_dias?"até "+METAS.idade_media_dias+" dias":(D.history?"sem meta definida":"precisa do histórico"),ok:METAS.idade_media_dias&&age!=null?age<=METAS.idade_media_dias:null,s:runVals("open_age_avg"),lower:true});
+  return rows;}
+function firstAlloc(){var dims=(D.alloc&&D.alloc.dims)||{};var k=S.dim&&dims[S.dim]?S.dim:Object.keys(dims)[0];return k?{key:k,d:dims[k]}:null;}
+
+/* ============ Resumo ============ */
+function nextStep(F){var q=F.filter(function(f){return counted(f)&&f.horizon==="quick_win"&&f.monthly_savings;}).sort(function(a,b){return b.monthly_savings-a.monthly_savings;});return q[0]||F.filter(counted).sort(function(a,b){return (b.monthly_savings||0)-(a.monthly_savings||0);})[0]||null;}
+function changes(){if(!D.history||!PREV_RUN)return null;var last=D.history.last_run;var ev=(D.history.events||[]).filter(function(e){return String(e.at)>String(PREV_RUN)&&HI[e.id]&&accIn(HI[e.id].account_id);});
+  var conf=uniq(ev.filter(function(e){return e.to==="confirmado"||e.to==="fechado_manual";}).map(function(e){return e.id;}));
+  var confSav=sum(conf,function(id){return HI[id].savings_confirmed;});
+  var F=scopeFindings();var neu=F.filter(isNew);var re=F.filter(function(f){return fst(f).st==="re"||fst(f).st==="fail";});var wait=F.filter(fwait);
+  return {conf:conf,confSav:confSav,neu:neu,re:re,wait:wait,last:last};}
+function vResumo(){var F=scopeFindings();var open=F.filter(fopen);var SP=spendLast(),SPP=spendPrev();var delta=SPP?(SP/SPP-1)*100:null;var B=budgetScopeUSD();
+  var quick=open.filter(function(f){return f.horizon==="quick_win";});var opSav=savingsOf(F);var lm=lastMonth();
+  var who=S.acc?accName(S.acc):S.prod?(scopeProducts()[0]||{}).name:"as "+pl(scopeAccounts().length,"conta","contas");
+  var out=[h("h1",{},"Resumo"),lead(["Em "+mlong(lm)+" "+who+(S.acc||S.prod?" gastou ":" gastaram "),h("b",{},kmoney(SP)),
+    delta==null?"":(Math.abs(delta)<0.05?", o mesmo que no mês anterior":", "+pct(Math.abs(delta),1)+(delta>0?" a mais":" a menos")+" que no mês anterior"),
+    B?" e "+pct(SP/B*100,1)+" do orçamento":"",". ",
+    (S.squad?"A squad "+S.squad+" tem ":"Há ")+(open.length===1?"1 ação aberta, de ":pl(open.length,"ação aberta","ações abertas")+", somando "),h("b",{},money(opSav)+" por mês"),
+    "; "+(quick.length===0?"nenhuma leva":quick.length===1?(open.length===1?"ela leva":"1 delas leva"):quick.length+" delas levam")+" até 30 dias."])];
+  var al=firstAlloc();var conf=confirmedSum();var wait=F.filter(fwait);
+  out.push(section("Situação em "+dmy(D.generated_at),"figs",h("div",{class:"figs"},
+    h("div",{class:"fig"},h("div",{class:"v"},kmoney(SP)),h("div",{class:"l"},"Gasto em "+mlong(lm)),h("div",{class:"d"},delta!=null?[h("span",{class:delta>0?"up":"save"},sgn(delta))," sobre o mês anterior"]:"sem mês anterior"),B?h("div",{class:"d"},"orçamento de "+kmoney(B)+", ",h("span",{class:SP>B?"up":"save"},pct(SP/B*100,1))):null),
+    h("div",{class:"fig"},h("div",{class:"v"},kmoney(opSav),h("small",{}," por mês")),h("div",{class:"l"},"Ações abertas"),h("div",{class:"d"},pl(open.length,"item","itens")+", "+quick.length+" em até 30 dias")),
+    h("div",{class:"fig"},h("div",{class:"v save"},D.history?kmoney(conf):"—",D.history?h("small",{}," por mês"):null),h("div",{class:"l"},"Economia confirmada"),h("div",{class:"d"},D.history?pl(confirmedItems().length,"correção","correções")+" desde "+dmy(D.history.created):"histórico desligado")),
+    h("div",{class:"fig"},h("div",{class:"v"},al&&al.d.pct_allocated!=null?pct(al.d.pct_allocated):"—"),h("div",{class:"l"},"Custo com "+(al?al.key:OWNER_KEY)),h("div",{class:"d"},al?"pela tag "+al.key:"sem tag de alocação")))));
+  var g=savingsGoal();
+  if(D.history&&g){var waitSav=sum(wait.filter(function(f){return f.in_total!==false;}),function(f){return f.monthly_savings;});var mx=Math.max(g.usd,conf+waitSav)*1.08;
+    out.push(h("section",{},h("h2",{},"Meta de economia",help("ledger"),h("span",{class:"aside"},kmoney(g.usd)+" por mês"+(g.by?" até "+mlabel(g.by):""))),
+      h("div",{class:"ledger"},h("div",{class:"track"},h("div",{class:"seg ok",style:"width:"+(conf/mx*100)+"%"}),h("div",{class:"seg wait",style:"width:"+(waitSav/mx*100)+"%"}),h("div",{class:"goal",style:"left:"+(g.usd/mx*100)+"%"})),
+        h("div",{class:"legend"},h("span",{},h("i",{style:"background:var(--save)"}),"Confirmado "+money(conf)),h("span",{},h("i",{style:"background:repeating-linear-gradient(135deg,var(--save-hatch) 0 3px,transparent 3px 6px)"}),"Feito, aguardando a coleta "+money(waitSav)),h("span",{},h("i",{style:"background:var(--ink);width:2px"}),conf>=g.usd?"Meta alcançada":"Faltam "+money(g.usd-conf))))));}
+  var nx=nextStep(F);
+  if(nx)out.push(section("Próximo passo","next",h("div",{class:"next"},h("div",{},h("div",{class:"t"},nx.title),h("div",{class:"m"},[nx.env,fsq(nx)?"squad "+fsq(nx):null,PATH_L[nx.execution_path],(nx.monthly_savings?"reduz "+money(nx.monthly_savings)+" por mês":null)].filter(Boolean).join(", ")+".")),
+    h("div",{class:"acts"},h("button",{class:"btn",type:"button",onclick:function(){S.open.acoes=nx.id;S.stF="abertos";go("acoes");}},"Ver detalhe e comandos"),h("button",{class:"btn primary",type:"button",onclick:function(){markFinding(nx,true);}},"Marcar como feito")),
+    h("div",{class:"why"},nx.recommendation||nx.analysis||nx.description||""))));
+  var c=changes();
+  if(c)out.push(section("Desde a coleta de "+dmy(PREV_RUN),"changes",h("div",{class:"changes"},
+    h("div",{class:"chg"},h("b",{class:"save"},num(c.conf.length)),h("span",{},"confirmados pela coleta, "+money(c.confSav)+" por mês")),
+    h("div",{class:"chg"},h("b",{},num(c.wait.length)),h("span",{},"marcados como feitos, aguardando a coleta")),
+    h("div",{class:"chg"},h("b",{},num(c.neu.length)),h("span",{},"novos, "+money(savingsOf(c.neu))+" por mês")),
+    h("div",{class:"chg"},h("b",{class:c.re.length?"up":""},num(c.re.length)),h("span",{},c.re.length?(c.re.length===1?"voltou para a fila: ":"voltaram para a fila, como ")+c.re[0].title.charAt(0).toLowerCase()+c.re[0].title.slice(1):"voltaram para a fila")))));
+  else if(!D.history)out.push(h("p",{class:"banner"},"Sem histórico entre coletas. Com ledger.py e a opção --historico no build, o relatório confirma sozinho o que foi corrigido na AWS."));
+  var rows=kpiRows();
+  out.push(section("Indicadores","kpis",h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Indicador"),h("th",{},"Agora"),h("th",{},"Meta"),h("th",{},"Últimas coletas"),h("th",{},""))),
+    h("tbody",{},rows.map(function(k){var s=k.s||[];var better=s.length>1?(k.lower?s[s.length-1]<s[0]:s[s.length-1]>s[0]):null;var stTxt=k.ok===true?"dentro da meta":k.ok===false?"fora da meta":better?"melhorando":better===false&&s.length>1?"piorando":"";
+      if(k.note)stTxt=k.note;return h("tr",{},h("td",{},k.k," ",help(k.help)),h("td",{class:"num",style:"font-weight:560;white-space:nowrap"},k.v),h("td",{class:"muted small"},k.goal),h("td",{},k.s?spark(s):""),h("td",{class:"small "+(k.note?"muted":k.ok===false||better===false&&k.ok==null&&s.length>1?"up":k.ok||better?"save":"muted"),style:"white-space:nowrap"},stTxt));})))),
+    scopeAccounts().length<D.accounts.length||S.squad?"o custo segue o escopo; os demais indicadores são do parque inteiro":null));
+  var accs=scopeAccounts().slice().sort(function(a,b){return (cost(b.id).last_month_total||0)-(cost(a.id).last_month_total||0);});
+  var ar=accs.map(function(a){var c2=cost(a.id);var d=c2.prev_month_total?(c2.last_month_total/c2.prev_month_total-1)*100:null;return {label:h("span",{},envTag(a.env),a.alias),v:c2.last_month_total||0,txt:kmoney(c2.last_month_total),txt2:d!=null?sgn(d):"",up:d>0};});
+  var sq=[];if(al){sq=al.d.rows.slice(0,8).map(function(r){return {label:r.name,v:r.total,txt:kmoney(r.total)};});if(al.d.unallocated)sq.push({label:h("span",{class:"muted"},"sem "+al.key),v:al.d.unallocated,txt:kmoney(al.d.unallocated),color:"var(--bar)"});}
+  out.push(h("div",{class:"cols"},section("Custo por conta","byacc",bars(ar,{delta:true}),mlong(lm)+" e variação"),section("Custo por "+(al?al.key:OWNER_KEY),"bysquad",bars(sq,{empty:"Sem tag de alocação ativa nem recursos com a tag."}),al&&al.d.shared_total?"com rateio do compartilhado":null)));
+  return out;}
+
+/* ============ Ações ============ */
+function vAcoes(){var all=scopeFindings();var q=S.q.toLowerCase().trim();
+  var F=all.filter(function(f){var s=fst(f).st;if(S.stF==="abertos"&&(!fopen(f)))return false;if(S.stF==="aguardando"&&!fwait(f))return false;if(S.stF==="descartados"&&!dropped(f))return false;if(S.stF==="novos"&&!(isNew(f)&&fopen(f)))return false;
+    if(S.cat&&f.category!==S.cat)return false;if(S.sev&&f.severity!==S.sev)return false;if(S.via&&f.execution_path!==S.via)return false;
+    if(q&&[f.title,f.service,f.description,f.account_alias,f.region,fsq(f),(f.resources||[]).map(function(r){return r.id+" "+(r.name||"");}).join(" ")].join(" ").toLowerCase().indexOf(q)<0)return false;return true;}).sort(prioSort);
+  var out=[h("h1",{},"Ações"),lead(["Mudanças para fazer na AWS, agrupadas por prazo. ",h("b",{},money(savingsOf(all))+" por mês")," em "+pl(all.filter(fopen).length,"ação aberta","ações abertas")+". Clique numa linha para ver análise e comandos."])];
+  var chips=h("div",{class:"chips",role:"group","aria-label":"Situação"});[["abertos","Abertas",all.filter(fopen).length],["novos","Novas desde a coleta anterior",all.filter(function(f){return isNew(f)&&fopen(f);}).length],["aguardando","Aguardando a coleta",all.filter(fwait).length],["descartados","Descartadas",all.filter(dropped).length],["todos","Todas",all.length]].forEach(function(c){
+    if(c[0]==="novos"&&!PREV_RUN)return;chips.appendChild(h("button",{class:"chip",type:"button","aria-pressed":S.stF===c[0]?"true":"false",onclick:function(){S.stF=c[0];render(true);}},c[1]+" "+c[2]));});
+  var qi=h("input",{type:"search",placeholder:"Buscar ação, serviço, recurso ou squad","aria-label":"Buscar ações",value:S.q});var qt=null;qi.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){S.q=qi.value;renderKeep(qi);},220);});
+  function sel(label,val,opts,set){var s=h("select",{"aria-label":label},h("option",{value:""},label+": todas"));opts.forEach(function(o){var op=h("option",{value:o[0]},o[1]);if(val===o[0])op.selected=true;s.appendChild(op);});s.addEventListener("change",function(){set(s.value);render(true);});return s;}
+  var cats=uniq(all.map(function(f){return f.category;}));
+  out.push(chips,h("div",{class:"filters"},qi,sel("Categoria",S.cat,cats.map(function(c){return [c,CAT_L[c]||c];}),function(v){S.cat=v;}),sel("Criticidade",S.sev,SEV.map(function(s){return [s,SEV_L[s]];}),function(v){S.sev=v;}),sel("Via",S.via,Object.keys(PATH_L).map(function(p){return [p,PATH_L[p]];}),function(v){S.via=v;}),
+    h("button",{class:"btn sm",type:"button",onclick:function(){downloadBlob("acoes-finops.csv",toCSV([["id",function(f){return f.id;}],["acao",function(f){return f.title;}],["criticidade",function(f){return SEV_L[f.severity];}],["categoria",function(f){return CAT_L[f.category]||f.category;}],["conta",function(f){return f.account_alias;}],["ambiente",function(f){return f.env;}],["regiao",function(f){return f.region;}],["squad",function(f){return fsq(f);}],["prazo",function(f){return HOR_L[f.horizon]||f.horizon;}],["via",function(f){return PATH_L[f.execution_path];}],["situacao",function(f){var s=fst(f).st;return dropped(f)?"descartado":s==="wait"?"feito, aguardando a coleta":s==="re"?"reaberto":"aberto";}],["economia_mensal_usd",function(f){return f.monthly_savings;}],["soma_no_total",function(f){return f.in_total===false?"não":"sim";}],["recomendacao",function(f){return f.recommendation;}]],F),"text/csv");}},"Baixar CSV")));
+  out.push(section(pl(F.length,"ação","ações")+" na lista","acoes",itemsTable(F,"acoes",["sev","env","st","via"],"Nada com estes filtros.",function(f){return HOR_L[f.horizon]||"Sem prazo";},HOR.map(function(x){return HOR_L[x];})),money(savingsOf(F))+" por mês somados, sem dupla contagem"));
+  if(F.some(function(f){return f.in_total===false&&f.monthly_savings;}))out.push(h("p",{class:"faint small"},"* Não soma no total: o mesmo recurso já conta em outra ação."));
+  return out;}
+
+/* ============ Semana ============ */
+function nextMonday(){var d=new Date(String(D.generated_at).slice(0,10)+"T12:00:00");var add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2);}
+function budgetRows(){var rows=[];var accs=scopeAccounts();
+  CFG.products.forEach(function(p){var ids=p.accounts.filter(function(id){return accs.some(function(a){return a.id===id;});});if(!ids.length)return;
+    var A=ids.map(function(id){return ACC[id];}).filter(Boolean);
+    rows.push({prod:true,name:p.name,b:prodBudgetUSD(p),mtd:spendMtd(A),fc:forecastEnd(A),missing:p.accounts.length-A.length});
+    if(p.accounts.length>1)A.forEach(function(a){rows.push({prod:false,id:a.id,name:a.alias,env:a.env,b:accBudgetUSD(a.id),mtd:spendMtd([a]),fc:forecastEnd([a])});});});
+  accs.filter(function(a){return !prodOf(a.id);}).forEach(function(a){rows.push({prod:false,id:a.id,name:a.alias,env:a.env,b:null,mtd:spendMtd([a]),fc:forecastEnd([a]),nobudget:true});});
+  return rows;}
+function topResources(){var idx=tagIndex();var out=[];scopeAccounts().forEach(function(a){(cost(a.id).top_resources||[]).forEach(function(r){var t=idx[a.id+"|"+r.id]||{};out.push({id:r.id,name:t.name||(t.tags||{}).Name||"",service:r.service||t.service||"",acct:a.id,squad:(t.tags||{})[OWNER_KEY]||"",amt:r.amount_14d,delta:r.delta_pct,src:cost(a.id).top_resources_source});});});
+  if(S.squad)out=out.filter(function(r){return r.squad===S.squad;});out.sort(function(a,b){return b.amt-a.amt;});return out.slice(0,10);}
+function weekServices(){var agg={};scopeAccounts().forEach(function(a){(cost(a.id).week_by_service||[]).forEach(function(w){var x=agg[w.service]=agg[w.service]||{service:w.service,t:0,p:0,acc:{}};x.t+=w.this_week;x.p+=w.prev_week;x.acc[a.id]=(x.acc[a.id]||0)+w.this_week-w.prev_week;});});
+  return Object.keys(agg).map(function(k){var x=agg[k];x.d=x.p>=1?(x.t/x.p-1)*100:null;return x;}).sort(function(a,b){return (b.t-b.p)-(a.t-a.p);});}
+function recentAnomalies(){var out=[];var lim=new Date(new Date(String(D.generated_at).slice(0,10))-30*864e5).toISOString().slice(0,10);
+  scopeAccounts().forEach(function(a){(cost(a.id).anomalies||[]).forEach(function(x){if(String(x.end||x.start||"")>=lim)out.push(Object.assign({acct:a.id},x));});});return out.sort(function(p,q){return (q.impact||0)-(p.impact||0);});}
+function vSemana(){var rows=budgetRows();var over=rows.filter(function(r){return r.b&&r.fc>r.b;});var an=recentAnomalies();var ws=weekServices();var F=scopeFindings();
+  var out=[h("h1",{},"Semana"),lead("Pauta para a reunião de segunda, "+nextMonday()+". "+(over.length?(over.length===1?"1 orçamento vai estourar":over.length+" orçamentos vão estourar"):"Nenhum orçamento vai estourar")+(an.length?" e há "+pl(an.length,"anomalia","anomalias")+" para explicar.":"."))];
+  var ag=[];
+  over.forEach(function(r){var up=r.prod?ws.filter(function(w){return w.d!=null&&w.d>5&&w.t>=20;})[0]:(cost(r.id).week_by_service||[]).filter(function(w){return w.delta_pct!=null&&w.delta_pct>5&&w.this_week>=20;}).sort(function(a,b){return (b.this_week-b.prev_week)-(a.this_week-a.prev_week);}).map(function(w){return {service:w.service,d:w.delta_pct};})[0];
+    ag.push((r.prod?r.name:"A conta "+r.name)+" deve fechar "+mlong(String(D.generated_at).slice(0,7))+" em "+money(r.fc)+", "+pct((r.fc/r.b-1)*100)+" acima do orçamento de "+money(r.b)+"."+(up?" A maior alta da semana é "+up.service+" ("+sgn(up.d,0)+").":""));});
+  var wait=F.filter(fwait);if(wait.length){var by=uniq(wait.map(function(f){return fst(f).by;}).filter(Boolean));ag.push(pl(wait.length,"item marcado como feito","itens marcados como feitos")+" ("+money(sum(wait.filter(function(f){return f.in_total!==false;}),function(f){return f.monthly_savings;}))+" por mês) "+(wait.length===1?"será confirmado":"serão confirmados")+" pela próxima coleta."+(by.length?" Quem marcou: "+by.join(" e ")+".":""));}
+  F.filter(function(f){var s=fst(f).st;return s==="re"||s==="fail";}).slice(0,4).forEach(function(f){var L=HI[f.id]||{};ag.push((fst(f).st==="re"?"Reaberto: ":"Marcado, mas a coleta ainda encontrou: ")+f.title.charAt(0).toLowerCase()+f.title.slice(1)+"."+(L.previous_close?" Tinha sido fechado em "+dmy(L.previous_close.at)+".":""));});
+  var neu=F.filter(function(f){return isNew(f)&&fopen(f);});if(neu.length)ag.push(pl(neu.length,"item novo","itens novos")+" desde "+dmy(PREV_RUN)+", somando "+money(savingsOf(neu))+" por mês. Definir dono e prazo.");
+  an.slice(0,3).forEach(function(x){ag.push("Anomalia de "+money(x.impact)+" em "+(x.service||"serviço não informado")+" na conta "+accName(x.acct)+", de "+dm(x.start)+" a "+dm(x.end)+". Confirmar a causa.");});
+  out.push(section("Pauta","pauta",ag.length?h("ol",{class:"agenda"},ag.map(function(t){return h("li",{},t);})):h("p",{class:"empty"},"Nada fora do normal nesta semana.")));
+  var tr=topResources();var src=tr.length&&tr.every(function(r){return r.src==="cost_explorer";})?"Cost Explorer, últimos 14 dias":"estimativa pelo preço de referência";
+  out.push(section("Recursos mais caros","top",simpleTable([{label:"Recurso",render:function(r){return h("div",{},h("div",{class:"t"},r.name||r.id),r.name?h("div",{class:"d mono"},r.id):null);}},{label:"Serviço",key:"service"},{label:"Conta",render:function(r){return accCell(r.acct);}},{label:OWNER_KEY.charAt(0).toUpperCase()+OWNER_KEY.slice(1),render:function(r){return r.squad||h("span",{class:"faint"},"sem tag");}},
+    {label:"Custo em 14 dias",num:true,render:function(r){return money(r.amt);}},{label:"Variação",num:true,render:function(r){return r.delta==null?h("span",{class:"faint"},"—"):h("span",{class:r.delta>5?"up":"muted"},sgn(r.delta,0));}}],tr,{empty:"Sem dados de custo por recurso."}),src));
+  out.push(section("Orçamentos","budgets",rows.length&&CFG.products.length?[h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Produto ou conta"),h("th",{class:"n"},"Orçamento"),h("th",{class:"n"},"Gasto até "+dm(D.generated_at)),h("th",{class:"n"},"Previsão do mês"),h("th",{},"Previsão sobre o orçamento"))),
+      h("tbody",{},rows.map(function(r){var p=r.b?r.fc/r.b*100:null;return h("tr",{},h("td",{style:r.prod?"font-weight:600":"padding-left:16px"},r.prod?r.name:[envTag(r.env),r.name]),h("td",{class:"n num"},r.b?money(r.b):h("span",{class:"faint"},r.nobudget?"sem produto":"sem divisão")),h("td",{class:"n num"},money(r.mtd)),h("td",{class:"n num",style:r.prod?"font-weight:600":""},money(r.fc)),h("td",{class:"small "+(p>100?"up":"muted"),style:"white-space:nowrap"},p==null?"":pct(p)+(p>100?", estoura":"")));})))),
+      h("p",{class:"sub",style:"margin-top:10px"},"Valores definidos em ",h("a",{href:"#ajustes"},"Orçamento e câmbio"),". Previsão do Cost Explorer; sem ela, média dos últimos 7 dias.")]:
+    h("p",{class:"empty"},"Nenhum orçamento definido. Cadastre os produtos e o orçamento em ",h("a",{href:"#ajustes"},"Orçamento e câmbio"),".")));
+  var wsr=ws.filter(function(w){return w.d!=null&&w.t>=20;}).slice(0,8);
+  out.push(section("Variação por serviço","week",simpleTable([{label:"Serviço",key:"service"},{label:"Últimos 7 dias",num:true,render:function(w){return money(w.t);}},{label:"7 dias anteriores",num:true,render:function(w){return money(w.p);}},{label:"Variação",num:true,render:function(w){return h("span",{class:w.d>5?"up":w.d<-5?"save":"muted"},sgn(w.d,0));}}],wsr,{empty:"Sem custo diário por serviço."})));
+  out.push(section("Anomalias","anom",simpleTable([{label:"Período",render:function(x){return dm(x.start)+" a "+dm(x.end);}},{label:"Serviço",render:function(x){return h("div",{},x.service||"—",h("div",{class:"d"},accName(x.acct)));}},{label:"Impacto",num:true,render:function(x){return money(x.impact);}},{label:"Causa provável",render:function(x){return h("span",{class:"small"},[x.usage_type,x.region].filter(Boolean).join(", ")||"—");}}],an,{empty:"Nenhuma anomalia nos últimos 30 dias, ou o monitor não existe."})));
+  return out;}
+
+/* ============ Fechamento do mês ============ */
+function monthTotals(accs){var m={};accs.forEach(function(a){(cost(a.id).monthly_by_service||[]).forEach(function(x){m[x.month]=(m[x.month]||0)+x.amount;});});return m;}
+function vMes(){var lm=lastMonth();var accs=scopeAccounts();var SP=spendLast(),B=budgetScopeUSD();
+  var closed=D.history?Object.keys(HI).map(function(k){var x=HI[k];x._id=k;return x;}).filter(function(x){return x.closed_at&&String(x.closed_at).slice(0,7)===lm&&accIn(x.account_id);}):[];
+  var conf=sum(closed.filter(function(x){return x.status!=="saiu_da_regra";}),function(x){return x.savings_confirmed;});
+  var neu=D.history?Object.keys(HI).map(function(k){var x=HI[k];x._id=k;return x;}).filter(function(x){return String(x.first_seen||"").slice(0,7)===lm&&accIn(x.account_id)&&x.kind==="finding";}):[];
+  var started=D.history&&String(D.history.created||"").slice(0,7)===lm;
+  var out=[h("h1",{},"Fechamento de "+mlong(lm)),lead(["Prévia do fechamento: ",h("b",{},kmoney(SP)),B?", "+pct(SP/B*100,1)+" do orçamento":"",". "+(D.history?"Economia confirmada no mês: "+money(conf)+" por mês; "+pl(neu.length,"item novo","itens novos")+(started?" (o histórico começou em "+dmy(D.history.created)+", então tudo o que existia entrou como novo)":"")+".":"Sem histórico, a página mostra só custos e previsão.")])];
+  var rows=[];CFG.products.forEach(function(p){var A=p.accounts.map(function(id){return ACC[id];}).filter(function(a){return a&&accs.indexOf(a)>=0;});if(!A.length)return;
+    var tot=sum(A,function(a){return cost(a.id).last_month_total;}),prev=sum(A,function(a){return cost(a.id).prev_month_total;});rows.push({prod:true,name:p.name,v:tot,prev:prev,b:prodBudgetUSD(p)});
+    if(A.length>1)A.forEach(function(a){rows.push({prod:false,a:a,v:cost(a.id).last_month_total,prev:cost(a.id).prev_month_total,b:accBudgetUSD(a.id)});});});
+  accs.filter(function(a){return !prodOf(a.id);}).forEach(function(a){rows.push({prod:false,a:a,v:cost(a.id).last_month_total,prev:cost(a.id).prev_month_total,b:null});});
+  out.push(section("Por produto e conta","close",h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Produto ou conta"),h("th",{class:"n"},mlong(lm)),h("th",{class:"n"},"Mês anterior"),h("th",{class:"n"},"Variação"),h("th",{class:"n"},"Orçamento"),h("th",{class:"n"},"Do orçamento"))),
+    h("tbody",{},rows.map(function(r){var d=r.prev?(r.v/r.prev-1)*100:null;var p=r.b?r.v/r.b*100:null;return h("tr",{},h("td",{style:r.prod?"font-weight:600":"padding-left:16px"},r.prod?r.name:[envTag(r.a.env),r.a.alias]),h("td",{class:"n num",style:r.prod?"font-weight:600":""},money(r.v)),h("td",{class:"n num muted"},money(r.prev)),h("td",{class:"n num "+(d>0?"up":"muted")},sgn(d)),h("td",{class:"n num"},r.b?money(r.b):h("span",{class:"faint"},"—")),h("td",{class:"n num "+(p>100?"up":"muted")},p!=null?pct(p,1):"—"));})))),"valores do Cost Explorer; a fatura inclui impostos e créditos"));
+  var fvRows=accs.map(function(a){var f=fva(lm,[a]);return f?{a:a,f:f}:null;}).filter(Boolean);var fvT=fva(lm,accs);
+  out.push(section("Previsto contra realizado","fva",fvT?[h("p",{class:"sub"},"Previsão registrada em "+dmy(fvT.at)+": "+money(fvT.prev)+". Realizado: "+money(fvT.real)+" ("+sgn(fvT.dev)+")."),
+      simpleTable([{label:"Conta",render:function(r){return accCell(r.a.id);}},{label:"Previsto",num:true,render:function(r){return money(r.f.prev);}},{label:"Realizado",num:true,render:function(r){return money(r.f.real);}},{label:"Desvio",num:true,render:function(r){return h("span",{class:Math.abs(r.f.dev)>5?"up":"muted"},sgn(r.f.dev));}}],fvRows)]:
+    h("p",{class:"empty"},"Ainda não há previsão registrada no histórico para "+mlong(lm)+". A comparação aparece depois que uma coleta do mês guardar a previsão e uma coleta do mês seguinte trouxer o valor fechado.")));
+  var mt=monthTotals(accs);var ms=Object.keys(mt).sort().filter(function(m){return m<=lm;}).slice(-6);var nx={};accs.forEach(function(a){((cost(a.id).forecast||{}).next||[]).forEach(function(x){var o=nx[x.month]=nx[x.month]||{mean:0,low:0,high:0};o.mean+=x.mean;o.low+=x.low;o.high+=x.high;});});
+  var cur=String(D.generated_at).slice(0,7);var fcCur=forecastEnd(accs);var nms=Object.keys(nx).sort();
+  var labels=ms.concat([cur]).concat(nms).map(mlabel);var real=ms.map(function(m){return conv(mt[m]);});
+  var fser=ms.map(function(_,i){return i===ms.length-1?conv(mt[ms[i]]):null;}).concat([conv(fcCur)]).concat(nms.map(function(m){return conv(nx[m].mean);}));
+  var band=ms.map(function(){return null;}).concat([null]).concat(nms.map(function(m){return [conv(nx[m].low),conv(nx[m].high)];}));
+  var bLine=B?{v:conv(B),label:"orçamento "+kmoney(B),left:true}:null;
+  out.push(section("Previsão do próximo trimestre","fc",[legend([{color:"var(--ink)",label:"Realizado"},{color:"var(--ink2)",label:"Previsão do Cost Explorer",dash:true},{color:"var(--soft)",label:"Intervalo de 80%",box:true}]),
+    lineChart({labels:labels,series:[{name:"Realizado",values:real.concat(nms.map(function(){return null;})).concat([null]),color:"var(--ink)"},{name:"Previsão",values:fser,color:"var(--ink2)",dash:"5 4"}],band:band,goal:bLine,height:230,yFmt:function(v){return curP()+nfmt(v/1000,0)+" mil";},aria:"Custo mensal realizado e previsto"})],nms.length?"até "+mlabel(nms[nms.length-1]):"sem previsão do Cost Explorer"));
+  if(D.history){
+    out.push(section("Fechados em "+mlong(lm),"savm",simpleTable([{label:"Item",render:function(x){return h("div",{},h("div",{class:"t"},x.title||x._id),h("div",{class:"d"},x.closed_reason||""));}},{label:"Conta",render:function(x){return accCell(x.account_id);}},{label:"Como",render:function(x){return {confirmado:"confirmado pela coleta",fechado_manual:"fechado manualmente",saiu_da_regra:"sem mudança confirmada"}[x.status]||x.status;}},{label:"Em",render:function(x){return dmy(x.closed_at);}},{label:"Economia",num:true,render:function(x){return x.savings_confirmed?money(x.savings_confirmed):h("span",{class:"faint"},"—");}}],closed.sort(function(a,b){return String(b.closed_at).localeCompare(String(a.closed_at));}),{empty:"Nada fechado em "+mlong(lm)+"."}),money(conf)+" por mês"));
+    out.push(section("Novos em "+mlong(lm),"newm",simpleTable([{label:"Item",render:function(x){return h("div",{class:"t"},x.title||x._id);}},{label:"Conta",render:function(x){return accCell(x.account_id);}},{label:"Situação",render:function(x){return {aberto:"aberto",aguardando:"aguardando a coleta",confirmado:"já confirmado",fechado_manual:"fechado",saiu_da_regra:"saiu da regra",descartado:"descartado"}[x.status]||x.status;}},{label:"Economia",num:true,render:function(x){return x.savings?money(x.savings):"—";}}],neu.slice().sort(function(a,b){return (b.savings||0)-(a.savings||0);}).slice(0,25),{empty:"Nenhum item novo em "+mlong(lm)+"."})));
+    out.push(h("div",{class:"filters"},h("button",{class:"btn",type:"button",onclick:function(){downloadBlob("fechamento-finops-"+lm+".csv",toCSV([["id",function(x){return x._id;}],["item",function(x){return x.title;}],["conta",function(x){return accName(x.account_id);}],["ambiente",function(x){return x.env;}],["status",function(x){return x.status;}],["motivo",function(x){return x.closed_reason;}],["aberto_em",function(x){return String(x.first_seen||"").slice(0,10);}],["fechado_em",function(x){return String(x.closed_at||"").slice(0,10);}],["economia_confirmada_usd",function(x){return x.savings_confirmed;}],["marcado_por",function(x){return (x.marked||{}).by;}]],closed),"text/csv");}},"Baixar CSV do mês"),
+      h("span",{class:"faint small"},"Mesmo conteúdo de ledger.py relatorio --mes "+lm+".")));}
+  return out;}
+
+/* ============ Histórico ============ */
+function exportMarks(){var items={};Object.keys(ST.items).forEach(function(k){var x=ST.items[k];if(x.done!=null)items[k]=x;});var d=new Date().toISOString().slice(0,10);
+  var ok=downloadBlob("marcacoes-"+d+(user()?"-"+user().toLowerCase().replace(/[^a-z0-9]+/g,"-"):"")+".json",JSON.stringify({schema:"aws-finops-marks/1",exported_at:nowISO(),by:user(),report:REPORT_KEY,items:items},null,1),"application/json");
+  toast(ok?"Arquivo gerado. Coloque em historico/marcacoes/ no repositório.":"Este visualizador bloqueou o download.");}
+function vHist(){var out=[h("h1",{},"Histórico")];
+  if(!D.history){out.push(lead("O histórico entre coletas está desligado. Sem ele, o relatório não sabe o que foi corrigido direto na AWS."),
+    section("Como ligar","hist",md(["- Crie um repositório git privado da equipe com as pastas historico/ e config/.","- A cada coleta rode `ledger.py atualizar --historico historico/ledger.json --marcacoes historico/marcacoes/ <execuções>`.","- Gere o relatório com `build_report.py ... --historico historico/ledger.json --config config/`.","- Para levar as marcações deste arquivo, use o botão abaixo e coloque o arquivo em historico/marcacoes/."].join("\n"))),
+    h("div",{class:"filters"},h("button",{class:"btn",type:"button",onclick:exportMarks},"Exportar marcações"),help("export")));return out;}
+  var conf=confirmedItems();var F=scopeFindings();var wait=F.filter(fwait);var fail=F.filter(function(f){return fst(f).st==="fail";});var reop=Object.keys(HI).map(function(k){var x=HI[k];x._id=k;return x;}).filter(function(x){return x.reopened&&accIn(x.account_id);});
+  var cs=sum(conf,function(x){return x.savings_confirmed;});
+  out.push(lead(["Desde "+dmy(D.history.created)+", a coleta confirmou "+pl(conf.length,"correção","correções")+", somando ",h("b",{},money(cs)+" por mês"),". "+pl(wait.length,"item aguarda","itens aguardam")+" a próxima coleta."]));
+  var g=savingsGoal();var runs=RUNS.slice(-16);
+  out.push(section("Economia confirmada acumulada","cum",lineChart({labels:runs.map(function(r){return dm(r.at);}),series:[{name:"Confirmada",values:runs.map(function(r){return conv((r.kpis||{}).confirmed_cum||0);}),color:"var(--save)",endLabel:money(cs)}],goal:g?{v:conv(g.usd),label:"meta de "+kmoney(g.usd)+(g.by?" até "+mlabel(g.by):"")}:null,yMin:0,height:200,yFmt:function(v){return curP()+nfmt(v,0);},aria:"Economia confirmada por coleta",empty:"Uma coleta registrada; a curva aparece a partir da segunda."}),pl(RUNS.length,"coleta","coletas")+" registradas"));
+  var ev=D.history.events||[];
+  var rr=RUNS.map(function(r,i){var lo=i?RUNS[i-1].at:"";var e=ev.filter(function(x){return String(x.at)>String(lo)&&String(x.at)<=String(r.at);});var at=r.at;return {at:at,neu:e.filter(function(x){return x.reason==="apareceu na coleta";}).length,conf:e.filter(function(x){return x.to==="confirmado"||x.to==="fechado_manual";}).length,re:e.filter(function(x){return x.reason==="voltou a aparecer na coleta";}).length,sav:sum(e.filter(function(x){return x.to==="confirmado"||x.to==="fechado_manual";}),function(x){return (HI[x.id]||{}).savings_confirmed;}),open:(r.kpis||{}).open_items};}).reverse().slice(0,12);
+  out.push(section("Coletas","hist",simpleTable([{label:"Coleta",render:function(r){return dmy(r.at);}},{label:"Novos",num:true,render:function(r){return num(r.neu);}},{label:"Confirmados",num:true,render:function(r){return h("span",{class:r.conf?"save":""},num(r.conf));}},{label:"Reabertos",num:true,render:function(r){return h("span",{class:r.re?"up":""},num(r.re));}},{label:"Economia confirmada",num:true,render:function(r){return r.sav?money(r.sav):"—";}},{label:"Abertos depois",num:true,render:function(r){return num(r.open);}}],rr)));
+  out.push(section("Aguardando a coleta","waitl",itemsTable(wait.sort(prioSort),"hist-wait",["env","st"],"Nenhum item marcado aguardando a coleta."),h("button",{class:"btn sm",type:"button",onclick:exportMarks},"Exportar marcações")));
+  if(fail.length)out.push(section("Marcados que voltaram","failed",itemsTable(fail,"hist-fail",["env","st"])));
+  var q=S.hq.toLowerCase().trim();var qi=h("input",{type:"search",placeholder:"Buscar item, conta, motivo ou pessoa","aria-label":"Buscar confirmados",value:S.hq});var qt=null;qi.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){S.hq=qi.value;renderKeep(qi);},220);});
+  var CR=conf.filter(function(x){return !q||[x.title,accName(x.account_id),x.closed_reason,(x.marked||{}).by].join(" ").toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return String(b.closed_at).localeCompare(String(a.closed_at));});
+  out.push(section("Confirmados","conf",[h("div",{class:"filters"},qi,h("button",{class:"btn sm",type:"button",onclick:function(){downloadBlob("historico-finops.csv",toCSV([["id",function(x){return x._id;}],["item",function(x){return x.title;}],["conta",function(x){return accName(x.account_id);}],["status",function(x){return x.status;}],["como",function(x){return x.closed_reason;}],["aberto_em",function(x){return String(x.first_seen||"").slice(0,10);}],["fechado_em",function(x){return String(x.closed_at||"").slice(0,10);}],["marcado_por",function(x){return (x.marked||{}).by;}],["economia_confirmada_usd",function(x){return x.savings_confirmed;}]],CR),"text/csv");}},"Baixar CSV")),
+    simpleTable([{label:"Item",render:function(x){return h("div",{},h("div",{class:"t"},x.title||x._id),h("div",{class:"d"},x.closed_reason||""));}},{label:"Conta",render:function(x){return accCell(x.account_id);}},{label:"Marcado por",render:function(x){return (x.marked||{}).by||h("span",{class:"faint"},"ninguém");}},{label:"Confirmado em",render:function(x){return dmy(x.closed_at);}},{label:"Economia",num:true,render:function(x){return x.savings_confirmed?money(x.savings_confirmed):h("span",{class:"faint"},"—");}}],CR,{empty:"Nada confirmado ainda."})]));
+  out.push(section("Reabertos","reop",simpleTable([{label:"Item",render:function(x){return h("div",{class:"t"},x.title||x._id);}},{label:"Conta",render:function(x){return accCell(x.account_id);}},{label:"Vezes",num:true,render:function(x){return num(x.reopened);}},{label:"Última reabertura",render:function(x){return dmy(x.reopened_at);}},{label:"Situação",render:function(x){return {aberto:"aberto",aguardando:"aguardando a coleta",confirmado:"confirmado de novo"}[x.status]||x.status;}}],reop,{empty:"Nenhum item voltou depois de confirmado."})));
+  return out;}
+
+/* ============ Custos ============ */
+function vCustos(){var accs=scopeAccounts().filter(function(a){return cost(a.id).available!==false&&D.costs[a.id];});var lm=lastMonth();
+  var out=[h("h1",{},"Custos"),lead("Dados do Cost Explorer ("+(((cost((accs[0]||{}).id)||{}).metric)||"UnblendedCost")+"), sem créditos, reembolsos e impostos. Contas sem acesso aparecem em Cobertura e método.")];
+  if(!accs.length){out.push(h("p",{class:"empty"},"Nenhuma conta do escopo tem dados do Cost Explorer."));return out;}
+  var months=uniq([].concat.apply([],accs.map(function(a){return cost(a.id).months||[];}))).sort();
+  var cols=["var(--ink)","var(--ink2)","var(--bar2)","var(--ink3)","var(--high)","var(--med)","var(--low)","var(--save)"];
+  var series=accs.map(function(a,i){var m={};(cost(a.id).monthly_by_service||[]).forEach(function(x){m[x.month]=(m[x.month]||0)+x.amount;});return {name:a.alias,color:cols[i%cols.length],values:months.map(function(mm){return m[mm]!=null?conv(m[mm]):null;})};});
+  out.push(section("Evolução mensal por conta","costtrend",[legend(series.map(function(s){return {color:s.color,label:s.name};})),lineChart({labels:months.map(mlabel),series:series,height:240,yFmt:function(v){return curP()+nfmt(v/1000,0)+" mil";},aria:"Custo mensal por conta"})],"o último ponto é o mês corrente, parcial"));
+  var lmS={};accs.forEach(function(a){var c=cost(a.id);(c.monthly_by_service||[]).forEach(function(x){if(x.month===c.last_month)lmS[x.service]=(lmS[x.service]||0)+x.amount;});});
+  var svc=Object.keys(lmS).map(function(k){return {label:k,v:lmS[k],txt:kmoney(lmS[k])};}).sort(function(a,b){return b.v-a.v;}).slice(0,12);
+  var rg={};accs.forEach(function(a){(cost(a.id).by_region||[]).forEach(function(x){rg[x.region]=(rg[x.region]||0)+x.amount;});});
+  var reg=Object.keys(rg).map(function(k){return {label:k==="NoRegion"?"global":k,v:rg[k],txt:kmoney(rg[k])};}).sort(function(a,b){return b.v-a.v;});
+  out.push(h("div",{class:"cols"},section("Serviços em "+mlong(lm),"costsvc",bars(svc)),section("Regiões","costreg",bars(reg))));
+  var dd={};accs.forEach(function(a){(cost(a.id).daily||[]).forEach(function(x){dd[x.date]=(dd[x.date]||0)+x.amount;});});var days=Object.keys(dd).sort();
+  out.push(section("Custo diário","costday",lineChart({labels:days.map(dm),series:[{name:"Custo diário",values:days.map(function(d){return conv(dd[d]);}),color:"var(--ink)",noDots:true}],height:180,yFmt:function(v){return curP()+nfmt(v,0);},aria:"Custo diário"}),"últimos 30 dias"));
+  var nr=[];accs.forEach(function(a){(cost(a.id).services_without_rules||[]).forEach(function(x){nr.push(Object.assign({acct:a.id},x));});});nr.sort(function(p,q){return q.amount-p.amount;});
+  out.push(section("Serviços sem regra automática","norule",simpleTable([{label:"Serviço",key:"service"},{label:"Conta",render:function(r){return accCell(r.acct);}},{label:mlong(lm),num:true,render:function(r){return money(r.amount);}}],nr.slice(0,20),{empty:"Todos os serviços com gasto relevante têm regra."})));
+  return out;}
+
+/* ============ Alocação ============ */
+function vAloc(){var dims=(D.alloc&&D.alloc.dims)||{};var keys=Object.keys(dims);var lm=lastMonth();
+  var out=[h("h1",{},"Alocação")];
+  if(!keys.length){out.push(lead("Nenhuma chave de alocação configurada."),h("p",{class:"empty"},"Defina chaves_alocacao em config/politica-tags.json e ative as tags para alocação de custo na conta pagadora."));return out;}
+  if(!S.dim||!dims[S.dim])S.dim=keys[0];var A=dims[S.dim];
+  var srcTxt={cost_explorer:"Cost Explorer, tag ativada para alocação",cost_explorer_parcial:"Cost Explorer em parte das contas",estimativa:"estimativa pelo preço de referência dos recursos"}[A.source]||A.source;
+  out.push(lead(["Showback de "+mlong(lm)+" por "+S.dim+". "+(A.pct_allocated!=null?pct(A.pct_allocated,1)+" do custo tem a tag. ":""),A.shared_total?"O compartilhado ("+A.shared_values.join(", ")+", "+money(A.shared_total)+") é rateado pelo peso do custo direto.":""]));
+  if(S.acc||S.prod||S.squad)out.push(h("p",{class:"banner",style:"margin:-14px 0 20px"},"A alocação mostra o parque inteiro, sem o filtro de produto, conta ou squad."));
+  var seg=h("div",{class:"seg-ctl",role:"group","aria-label":"Dimensão"});keys.forEach(function(k){seg.appendChild(h("button",{type:"button","aria-pressed":S.dim===k?"true":"false",onclick:function(){S.dim=k;render(true);}},k));});
+  out.push(h("div",{class:"filters"},seg,h("span",{class:"faint small"},"Origem: "+srcTxt),help("allocsrc"),h("button",{class:"btn sm",type:"button",onclick:function(){var c=S.cur==="BRL"?"brl":"usd";downloadBlob("showback-"+S.dim+"-"+lm+"-"+c+".csv",toCSV([[S.dim,function(r){return r.name;}],["direto_"+c,function(r){return Math.round(conv(r.direct));}],["rateio_"+c,function(r){return Math.round(conv(r.shared));}],["total_"+c,function(r){return Math.round(conv(r.total));}]],A.rows.concat([{name:"sem "+S.dim,direct:A.unallocated,shared:0,total:A.unallocated}])),"text/csv");}},"Baixar CSV de showback")));
+  if(A.missing_accounts&&A.missing_accounts.length&&A.source!=="estimativa")out.push(h("p",{class:"banner",style:"margin:0 0 16px"},"A tag "+S.dim+" não está ativada para alocação em: "+A.missing_accounts.map(accName).join(", ")+". Esses custos ficam fora da tabela."));
+  var tot=A.total||1;
+  if(!A.rows.length){out.push(h("p",{class:"empty"},"Nenhum recurso tem a tag "+S.dim+" e ela não está ativada para alocação de custo. Ative a tag na conta pagadora ou tire a chave de chaves_alocacao."));return out;}
+  out.push(section("Por "+S.dim,"alloc",h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},S.dim),h("th",{class:"n"},"Direto"),h("th",{class:"n"},"Rateio"),h("th",{class:"n"},"Total"),h("th",{class:"n"},"Do total"),h("th",{style:"width:22%"},""))),
+    h("tbody",{},A.rows.map(function(r){return h("tr",{},h("td",{},r.name),h("td",{class:"n num"},money(r.direct)),h("td",{class:"n num muted"},r.shared?money(r.shared):"—"),h("td",{class:"n num",style:"font-weight:560"},money(r.total)),h("td",{class:"n num muted"},pct(r.total/tot*100,1)),h("td",{},h("div",{class:"inbar"},h("span",{style:"width:"+(r.total/tot*100)+"%"}))));}),
+      h("tr",{},h("td",{class:"muted"},"sem "+S.dim),h("td",{class:"n num"},money(A.unallocated)),h("td",{class:"n num muted"},"—"),h("td",{class:"n num"},money(A.unallocated)),h("td",{class:"n num up"},pct(A.unallocated/tot*100,1)),h("td",{},h("div",{class:"inbar"},h("span",{style:"width:"+(A.unallocated/tot*100)+"%;background:var(--crit)"}))))))),money(A.total)+" em "+mlong(lm)));
+  if(A.shared_total)out.push(section("Custo compartilhado","shared",h("p",{class:"sub"},A.shared_values.join(", ")+": "+money(A.shared_total)+" antes do rateio. Regra: "+((D.alloc.shared_rule||{}).regra||"proporcional")+".")));
+  return out;}
+
+/* ============ Tags ============ */
+function vTags(){var T=D.tag_compliance;var out=[h("h1",{},"Tags")];
+  if(!T){out.push(lead("Sem política de tags. Crie config/politica-tags.json com as chaves obrigatórias e a meta para medir a conformidade."),section("Exemplo","policy",h("div",{class:"code"},h("pre",{},JSON.stringify({chaves_obrigatorias:[{chave:"centro-custo",formato:"^[0-9]{5}$"},{chave:"squad"}],meta:{percentual:95,prazo:"2027-03-31"},chaves_alocacao:["squad","centro-custo"]},null,2)))));return out;}
+  out.push(lead([h("b",{},pct(T.pct,1))," dos "+num(T.total)+" recursos avaliados têm todas as tags obrigatórias ("+T.keys.join(", ")+")."+(T.goal?" Meta: "+pct(T.goal)+(T.goal_date?" até "+dmy(T.goal_date):"")+".":"")]));
+  out.push(section("Política de tags","policy",simpleTable([{label:"Chave",render:function(r){return h("b",{},r.key);}},{label:"Regra",render:function(r){var k=(T.rules||[]).filter(function(x){return x.chave===r.key;})[0]||{};return h("span",{class:"small"},k.valores?"um de: "+k.valores.join(", "):k.formato?"formato "+k.formato:"preenchida");}},{label:"Com a tag válida",num:true,render:function(r){return pct(r.pct,1);}},{label:"Sem a tag",num:true,render:function(r){return num(r.missing);}},{label:"Fora da regra",num:true,render:function(r){return num(r.invalid);}}],T.by_key),"tipos ignorados: "+(T.ignored_types||[]).join(", ")));
+  var tv=RUNS.map(function(r){return (r.kpis||{}).tags_pct;});if(tv.filter(function(v){return v!=null;}).length>=2)
+    out.push(section("Evolução contra a meta","trend",lineChart({labels:RUNS.map(function(r){return dm(r.at);}),series:[{name:"Com as tags",values:tv,color:"var(--ink)",endLabel:pct(T.pct,1)}],goal:T.goal?{v:T.goal,label:"meta "+pct(T.goal)}:null,yMax:100,height:190,yFmt:function(v){return pct(v);},aria:"Percentual de recursos com as tags obrigatórias por coleta"})));
+  out.push(h("div",{class:"cols"},section("Por conta","tagacc",simpleTable([{label:"Conta",render:function(b){return accCell(b.name);}},{label:"Recursos",num:true,render:function(b){return num(b.total);}},{label:"Com as tags",num:true,render:function(b){return h("span",{class:T.goal&&b.pct<T.goal?"up":""},pct(b.pct,1));}}],T.by_account.filter(function(b){return accIn(b.name);}))),
+    section("Por "+OWNER_KEY,"tagsq",simpleTable([{label:OWNER_KEY,render:function(b){return b.name||h("span",{class:"faint"},"sem "+OWNER_KEY);}},{label:"Recursos",num:true,render:function(b){return num(b.total);}},{label:"Com as tags",num:true,render:function(b){return pct(b.pct,1);}}],T.by_squad.slice(0,12)))));
+  var cr=[];scopeAccounts().forEach(function(a){var u=cost(a.id).untagged_by_creator;if(u)(u.rows||[]).forEach(function(r){cr.push({acct:a.id,who:r.value||"(sem aws:createdBy)",amt:r.amount,key:u.key});});});cr.sort(function(a,b){return b.amt-a.amt;});
+  out.push(h("div",{class:"cols"},section("Por tipo de recurso","tagtype",simpleTable([{label:"Tipo",key:"name"},{label:"Recursos",num:true,render:function(b){return num(b.total);}},{label:"Pendentes",num:true,render:function(b){return num(b.total-b.ok);}}],T.by_type.slice(0,10))),
+    section("Quem cria sem tag","creators",cr.length?simpleTable([{label:"Criado por",render:function(r){return h("span",{class:"mono"},String(r.who).split(":").slice(-1)[0]);}},{label:"Conta",render:function(r){return accCell(r.acct);}},{label:"Custo sem "+(cr[0]||{}).key,num:true,render:function(r){return money(r.amt);}}],cr.slice(0,10)):h("p",{class:"empty"},"A tag aws:createdBy não está ativada para alocação. Ative na conta pagadora (Billing, Cost allocation tags); ela vale para recursos criados depois disso."))));
+  var miss=T.missing.filter(function(m){return accIn(m.account_id)&&(!S.squad||m.squad===S.squad);}).slice(0,25);
+  out.push(section("Maior custo sem tag","untag",simpleTable([{label:"Recurso",render:function(m){return h("div",{},h("div",{class:"t"},m.name||m.id),h("div",{class:"d mono"},m.service+" "+m.type+(m.name?", "+m.id:"")));}},{label:"Conta",render:function(m){return accCell(m.account_id);}},{label:"Falta",render:function(m){return h("span",{class:"small"},m.missing.join(", "));}},{label:"Custo por mês",num:true,render:function(m){return m.est_monthly?money(m.est_monthly):h("span",{class:"faint"},"—");}}],miss,{empty:"Nenhum recurso pendente no escopo."})));
+  return out;}
+
+/* ============ Jornada ============ */
+function liveJourneys(){return ST.journeys.filter(function(j){return !j.deleted;});}
+function tagMatch(tags,j){var sel=(j&&j.tags)||[];if(!sel.length)return false;tags=tags||{};if(j.match==="any")return sel.some(function(p){return tags[p.k]===p.v;});
+  var keys={};sel.forEach(function(p){(keys[p.k]=keys[p.k]||[]).push(p.v);});return Object.keys(keys).every(function(k){return keys[k].indexOf(tags[k])>=0;});}
+function journeyResources(j){return D.tags.filter(function(t){return accIn(t.account_id)&&tagMatch(t.tags,j);});}
+var RIDX=null;function resIndex(){if(RIDX)return RIDX;RIDX={};D.findings.forEach(function(f){(f.resources||[]).forEach(function(r){[r.id,r.name].forEach(function(x){if(!x)return;var k=f.account_id+"|"+x;(RIDX[k]=RIDX[k]||[]).push(f);});});});return RIDX;}
+function findingsOfRes(t){var idx=resIndex();var out=(idx[t.account_id+"|"+t.id]||[]).slice();var nm=t.name||(t.tags||{}).Name;if(nm&&nm!==t.id)out=out.concat(idx[t.account_id+"|"+nm]||[]);return out;}
+function uniqF(list){var seen={};return list.filter(function(f){if(seen[f.id])return false;seen[f.id]=1;return true;});}
+function jStats(j,res){res=res||journeyResources(j);var F=uniqF([].concat.apply([],res.map(findingsOfRes)));var open=F.filter(fopen);return {res:res,F:F,open:open,cost:sum(res,function(t){return t.est_monthly;}),sav:savingsOf(F),done:F.filter(fwait).length};}
+function tagPairs(list){var o={};list.forEach(function(t){Object.keys(t.tags||{}).forEach(function(k){var v=t.tags[k];o[k]=o[k]||{};o[k][v]=(o[k][v]||0)+1;});});return o;}
+function tagChip(p,onRemove){return h("span",{class:"tchip"},h("b",{},p.k),"= "+p.v,onRemove?h("button",{type:"button","aria-label":"Remover "+p.k+" = "+p.v,onclick:onRemove},"×"):null);}
+function newId(){return "j"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function jStatsBox(st){return h("div",{class:"jstats"},h("div",{},h("b",{},num(st.res.length)),h("span",{},"recursos")),h("div",{},h("b",{},money(st.cost)),h("span",{},"custo estimado por mês")),h("div",{},h("b",{},num(st.open.length)),h("span",{},"ações abertas")),h("div",{},h("b",{class:"save"},money(st.sav)),h("span",{},"economia aberta por mês")),h("div",{},h("b",{},num(st.done)),h("span",{},"feitas, aguardando")));}
+function chainNode(res){var by={};res.forEach(function(t){var s=t.service||"?";by[s]=by[s]||{n:0,cost:0,res:[]};by[s].n++;by[s].cost+=t.est_monthly||0;by[s].res.push(t);});
+  var TIERS=[["Borda",["CloudFront","Route 53","API Gateway","WAF","ACM","cloudfront","route53","apigateway"]],["Entrada",["ELB","elasticloadbalancing"]],["Computação",["EC2","EKS","ECS","Lambda","Auto Scaling","eks","ecs","lambda"]],["Mensageria",["SQS","SNS","Kinesis","sqs","sns","kinesis","kafka"]],["Dados",["RDS","DynamoDB","ElastiCache","OpenSearch","EFS","S3","rds","dynamodb","elasticache","es","s3","elasticfilesystem"]]];
+  function tierOf(s){for(var i=0;i<TIERS.length;i++)if(TIERS[i][1].indexOf(s)>=0)return i;return TIERS.length;}
+  var tiers={};Object.keys(by).forEach(function(s){var i=tierOf(s);(tiers[i]=tiers[i]||[]).push(s);});
+  var ch=h("div",{class:"chain"});Object.keys(tiers).map(Number).sort(function(a,b){return a-b;}).forEach(function(i,n){if(n)ch.appendChild(h("div",{class:"ar","aria-hidden":"true"}));
+    ch.appendChild(h("div",{class:"tier"},h("div",{class:"tl"},i<TIERS.length?TIERS[i][0]:"Outros"),tiers[i].sort().map(function(s){var info=by[s];var fs=uniqF([].concat.apply([],info.res.map(findingsOfRes))).filter(fopen);var w=null;SEV.some(function(x){if(fs.some(function(f){return f.severity===x;})){w=x;return true;}return false;});
+      return h("div",{class:"nd"+(w&&w!=="INFO"?" "+w:"")},h("b",{},s),h("span",{},pl(info.n,"recurso","recursos")+(info.cost?", "+money(info.cost):"")),fs.length?h("span",{},pl(fs.length,"ação","ações")):null);})));});
+  return ch;}
+function compTable(res,sel){var R=res.slice().sort(function(a,b){return (b.est_monthly||0)-(a.est_monthly||0);});var selK={};(sel||[]).forEach(function(p){selK[p.k]=1;});
+  return [simpleTable([{label:"Recurso",render:function(t){return h("div",{},h("div",{class:"t"},t.name||t.id),h("div",{class:"d"},t.service+" "+(t.type||"")+(t.name?", "+t.id:"")));}},{label:"Conta",render:function(t){return accCell(t.account_id);}},{label:"Custo estimado",num:true,help:"jcost",render:function(t){return t.est_monthly?money(t.est_monthly):"—";}},
+    {label:"Ações",num:true,render:function(t){var n=findingsOfRes(t).filter(fopen).length;return n?num(n):h("span",{class:"faint"},"0");}},{label:"Outras tags",render:function(t){return h("span",{class:"small muted"},Object.keys(t.tags||{}).filter(function(k){return !selK[k]&&k!=="Name";}).map(function(k){return k+"="+t.tags[k];}).join(", "));}}],R.slice(0,200)),R.length>200?h("p",{class:"faint small"},"Mostrando 200 de "+R.length+" recursos."):null];}
+function journeyCard(j){var st=jStats(j);var conf=S.open["jdel:"+j.id];
+  var head=h("h3",{},j.name,h("span",{class:"pill"},pl(st.res.length,"recurso","recursos")),h("span",{class:"acts"},
+    h("button",{class:"btn sm",type:"button",onclick:function(){S.jEdit=j.id;S.jDraft={name:j.name,desc:j.desc||"",match:j.match||"all",tags:(j.tags||[]).slice()};render();window.scrollTo(0,0);}},"Editar"),
+    h("button",{class:"btn sm",type:"button",onclick:function(){if(!conf){S.open["jdel:"+j.id]=true;render(true);return;}j.deleted=true;j.updated=nowISO();S.open["jdel:"+j.id]=false;touch();render(true);toast("Jornada excluída. Grave o arquivo com Salvar.");}},conf?"Confirmar exclusão":"Excluir")));
+  var body=[head,j.desc?h("p",{class:"sub",style:"margin:0 0 8px"},j.desc):null,h("div",{},(j.tags||[]).map(function(p){return tagChip(p);}),h("span",{class:"small muted"},j.match==="any"?"qualquer tag":"todas as chaves")),jStatsBox(st)];
+  if(!st.res.length)body.push(h("p",{class:"empty"},"Nenhum recurso do escopo tem este conjunto de tags."));
+  else{body.push(chainNode(st.res));var d1=h("details",{class:"sec"},h("summary",{},"Ações ",h("span",{},"("+st.open.length+" abertas)")),itemsTable(st.F.filter(function(f){return !dropped(f);}).sort(prioSort).slice(0,60),"j:"+j.id,["sev","st"],"Nenhuma ação ligada."));d1.open=!!S.open["jf:"+j.id];d1.addEventListener("toggle",function(){S.open["jf:"+j.id]=d1.open;});
+    var d2=h("details",{class:"sec"},h("summary",{},"Recursos ",h("span",{},"("+st.res.length+")")),compTable(st.res,j.tags));d2.open=!!S.open["jr:"+j.id];d2.addEventListener("toggle",function(){S.open["jr:"+j.id]=d2.open;});body.push(d1,d2);}
+  body.push(h("p",{class:"faint small"},"Criada"+(j.by?" por "+j.by:"")+" em "+dmy(j.created)+(j.updated&&j.updated!==j.created?", atualizada em "+dmy(j.updated):"")+"."));
+  return h("div",{class:"jcard",id:"journey-"+j.id},body);}
+function builder(){if(!S.jDraft)S.jDraft={name:"",desc:"",match:"all",tags:[]};var dr=S.jDraft;var list=D.tags.filter(function(t){return accIn(t.account_id);});var pairs=tagPairs(list);
+  var keys=Object.keys(pairs).filter(function(k){return k!=="Name";}).sort();var sel=h("select",{"aria-label":"Escolha uma tag"},h("option",{value:""},"Escolha uma tag, chave = valor"));var flat=[];
+  keys.forEach(function(k){var og=h("optgroup",{label:k});Object.keys(pairs[k]).sort(function(a,b){return pairs[k][b]-pairs[k][a]||a.localeCompare(b);}).forEach(function(v){if(dr.tags.some(function(p){return p.k===k&&p.v===v;}))return;flat.push([k,v]);og.appendChild(h("option",{value:String(flat.length-1)},k+" = "+v+" ("+pairs[k][v]+")"));});sel.appendChild(og);});
+  sel.addEventListener("change",function(){var p=flat[+sel.value];if(p){dr.tags.push({k:p[0],v:p[1]});render(true);}});
+  var nm=h("input",{type:"text",placeholder:"Ex.: Conciliação contábil","aria-label":"Nome da jornada",value:dr.name,maxlength:"80"});nm.addEventListener("input",function(){dr.name=nm.value;var b=document.getElementById("jSave");if(b)b.disabled=!(dr.name.trim()&&dr.tags.length);});
+  var ds=h("input",{type:"text",placeholder:"Para que serve, dono, observações","aria-label":"Descrição da jornada",value:dr.desc,maxlength:"240"});ds.addEventListener("input",function(){dr.desc=ds.value;});
+  function radio(v,l){var r=h("input",{type:"radio",name:"jm",value:v});r.checked=dr.match===v;r.addEventListener("change",function(){dr.match=v;render(true);});return h("label",{class:"ck-row",style:"margin:0 14px 0 0"},r,l);}
+  var editing=S.jEdit?liveJourneys().filter(function(j){return j.id===S.jEdit;})[0]:null;
+  var save=h("button",{class:"btn primary",type:"button",id:"jSave"},editing?"Salvar alterações":"Gravar jornada");save.disabled=!(dr.name.trim()&&dr.tags.length);
+  save.addEventListener("click",function(){if(save.disabled)return;var t=nowISO();if(editing){editing.name=dr.name.trim();editing.desc=dr.desc.trim();editing.match=dr.match;editing.tags=dr.tags.slice();editing.updated=t;}
+    else ST.journeys.push({id:newId(),name:dr.name.trim(),desc:dr.desc.trim(),match:dr.match,tags:dr.tags.slice(),created:t,updated:t,by:user()});S.jEdit=null;S.jDraft=null;touch();render(true);toast("Jornada gravada. Grave o arquivo com Salvar.");});
+  var prev=dr.tags.length?jStats({tags:dr.tags,match:dr.match}):null;
+  return h("div",{class:"builder"},h("h2",{},editing?"Editar jornada":"Montar jornada",help("jbuild")),h("div",{class:"row2"},
+    h("div",{},h("label",{class:"f"},"Nome"),nm,h("label",{class:"f"},"Descrição"),ds,h("label",{class:"f"},"Combinação"),h("div",{},radio("all","todas as chaves (E)"),radio("any","qualquer tag (OU)"))),
+    h("div",{},h("label",{class:"f"},"Tags"),sel,h("label",{class:"f"},"Conjunto escolhido"),h("div",{},dr.tags.length?dr.tags.map(function(p,i){return tagChip(p,function(){dr.tags.splice(i,1);render(true);});}):h("span",{class:"small muted"},"Nenhuma tag escolhida.")))),
+    h("div",{class:"acts"},save,editing||dr.tags.length||dr.name?h("button",{class:"btn",type:"button",onclick:function(){S.jDraft=null;S.jEdit=null;render(true);}},editing?"Cancelar":"Limpar"):null),
+    prev?h("div",{style:"margin-top:14px"},jStatsBox(prev),prev.res.length?chainNode(prev.res):null):null);}
+function vJornada(){var js=liveJourneys();var out=[h("h1",{},"Jornada"),lead("Junte recursos por pares chave e valor das tags (por exemplo departamento = contabil e centro-custo = 00031) para ver custo estimado, ações e versões de uma jornada de negócio. As jornadas ficam gravadas no próprio arquivo.")];
+  if(!D.tags.some(function(t){return Object.keys(t.tags||{}).length;}))out.push(h("p",{class:"banner"},"Nenhuma tag foi coletada. Confira a permissão tag:GetResources do perfil de leitura."));
+  else out.push(builder());
+  out.push(section(pl(js.length,"jornada gravada","jornadas gravadas"),"jor",js.length?js.map(journeyCard):h("p",{class:"empty"},"Monte o conjunto de tags acima e clique em Gravar jornada.")));
+  return out;}
+
+/* ============ EKS e ECS ============ */
+function vEks(){var CL=(D.workloads.eks||[]).filter(function(c){return accIn(c.account_id);});var out=[h("h1",{},"EKS e ECS")];
+  var ecs=(D.workloads.ecs||[]).filter(function(s){return accIn(s.account_id);});
+  if(!CL.length&&!ecs.length){out.push(lead("Nenhum cluster EKS ou serviço ECS nas contas do escopo."));return out;}
+  if(CL.length){var tot=sum(CL,function(c){return c.node_month;});var spare=sum(CL,function(c){return c.spare_month;});
+    out.push(lead([pl(CL.length,"cluster","clusters")+" com "+pl(sum(CL,function(c){return c.node_count;}),"nó","nós")+", "+money(tot)+" por mês em nós pelo preço de referência."+(spare?" A folga medida soma ":""),spare?h("b",{},money(spare)+" por mês"):null,spare?".":""]));
+    out.push(section("Clusters","ekscl",simpleTable([{label:"Cluster",render:function(c){return h("div",{},h("div",{class:"t"},c.name),h("div",{class:"d"},c.region+", Kubernetes "+c.version+(c.support==="EXTENDED"?", Extended Support":"")));}},{label:"Conta",render:function(c){return accCell(c.account_id);}},{label:"Nós",num:true,render:function(c){return num(c.node_count);}},{label:"Nós por mês",num:true,render:function(c){return money(c.node_month);}},
+      {label:"Autoscaler",render:function(c){var a=c.autoscaler;return h("span",{class:"small"},{"auto-mode":"EKS Auto Mode",karpenter:"Karpenter","cluster-autoscaler":"Cluster Autoscaler",nenhum:"nenhum"}[a.kind]||a.kind,a.has_activity_data?h("div",{class:"faint"},a.launch14+" subidas e "+a.terminate14+" descidas em 14 dias"):null);}},
+      {label:"Container Insights",render:function(c){return c.ci.enabled?h("span",{class:"small save"},"ligado"):h("span",{class:"small up"},"desligado");}},{label:"Sobram",num:true,render:function(c){return c.spare_nodes?h("span",{class:"up"},pl(c.spare_nodes,"nó","nós")):h("span",{class:"faint"},"—");}}],CL)));
+    if(!S.eks||!CL.some(function(c){return c.account_id+"|"+c.name===S.eks;}))S.eks=CL.slice().sort(function(a,b){return (b.node_month||0)-(a.node_month||0);}).map(function(c){return c.account_id+"|"+c.name;})[0];
+    var C=CL.filter(function(c){return c.account_id+"|"+c.name===S.eks;})[0];
+    var pick=h("select",{"aria-label":"Cluster"});CL.forEach(function(c){var o=h("option",{value:c.account_id+"|"+c.name},c.name+" ("+c.env+")");if(c.account_id+"|"+c.name===S.eks)o.selected=true;pick.appendChild(o);});pick.addEventListener("change",function(){S.eks=pick.value;render(true);});
+    out.push(h("div",{class:"filters"},h("span",{class:"small muted"},"Detalhe do cluster"),pick));
+    var ci=C.ci;
+    if(ci.enabled&&ci.cpu_res!=null){function bl(label,sub,res,use){return h("div",{class:"row"},h("div",{class:"lbl"},label,h("small",{},sub)),h("div",{class:"trk"},h("div",{class:"req",style:"width:"+Math.min(100,res||0)+"%"}),h("div",{class:"use",style:"width:"+Math.min(100,use||0)+"%"})),h("div",{class:"val"},"pedido "+pct(res)+", uso "+pct(use)));}
+      out.push(section("Capacidade, pedido e uso","cap",[legend([{color:"var(--bar)",label:"Requests"},{color:"var(--ink)",label:"Uso médio"},{color:"var(--soft)",label:"Capacidade dos nós"}]),h("div",{class:"bullet"},bl("CPU",num(C.node_count)+" nós",ci.cpu_res,ci.cpu_use),bl("Memória","",ci.mem_res,ci.mem_use)),
+        C.spare_nodes?h("p",{class:"sub"},"Com 20% de folga sobre o maior valor, "+(C.node_count-C.spare_nodes)+" nós comportam a carga. Sobram "+pl(C.spare_nodes,"nó","nós")+", cerca de "+money(C.spare_month)+" por mês."):null]));
+      if((C.namespaces||[]).length)out.push(section("Namespaces","ns",simpleTable([{label:"Namespace",render:function(n){return h("span",{class:"mono"},n.ns);}},{label:"CPU pedida",num:true,render:function(n){return pct(n.cpu_res,1);}},{label:"CPU usada",num:true,render:function(n){return pct(n.cpu_use,1);}},{label:"Memória pedida",num:true,render:function(n){return pct(n.mem_res,1);}},{label:"Memória usada",num:true,render:function(n){return pct(n.mem_use,1);}},
+        {label:"Custo estimado",num:true,render:function(n){return n.cpu_res!=null?money(n.cpu_res/100*C.node_month):"—";}}],C.namespaces),"% da capacidade do cluster; custo pelo pedido de CPU vezes o custo dos nós"));}
+    else out.push(section("Capacidade, pedido e uso","cap",h("p",{class:"empty"},"O Container Insights está desligado neste cluster. Sem ele não dá para comparar requests com uso; a análise usa só a CPU das instâncias dos nós.")));
+    out.push(section("Custo escondido","hidden",simpleTable([{label:"Item",key:"label"},{label:"Observação",render:function(x){return h("span",{class:"small muted"},x.note||"");}},{label:"Por mês",num:true,render:function(x){return x.monthly?money(x.monthly):h("span",{class:"faint"},"varia");}}],C.hidden||[],{empty:"Nada fora do EKS ligado a este cluster."})));
+    var rel=D.findings.filter(function(f){return f.account_id===C.account_id&&f.region===C.region&&(f.resources||[]).some(function(r){return r.id===C.name||String(r.id).indexOf(C.name+"/")===0;});});
+    out.push(section("Ações deste cluster","related",relatedList(rel,"eks")));}
+  if(ecs.length)out.push(section("Serviços ECS","ecs",simpleTable([{label:"Serviço",render:function(s){return h("div",{},h("div",{class:"t"},s.service),h("div",{class:"d"},s.cluster+", "+s.launch+(s.cpu?", "+s.cpu+" CPU / "+s.memory+" MB":"")));}},{label:"Conta",render:function(s){return accCell(s.account_id);}},{label:"Tarefas",num:true,render:function(s){return num(s.desired);}},
+    {label:"CPU média",num:true,render:function(s){return pct(s.cpu_avg);}},{label:"CPU máxima",num:true,render:function(s){return pct(s.cpu_max);}},{label:"Memória média",num:true,render:function(s){return pct(s.mem_avg);}},{label:"Memória máxima",num:true,render:function(s){return pct(s.mem_max);}}],ecs.slice().sort(function(a,b){return (a.cpu_avg==null?999:a.cpu_avg)-(b.cpu_avg==null?999:b.cpu_avg);}).slice(0,40))));
+  return out;}
+
+/* ============ Compromissos ============ */
+function vCompromissos(){var accs=scopeAccounts();var C=accs.map(function(a){return {a:a,c:D.commitments[a.id]||{}};}).filter(function(x){return x.c.available!==false;});
+  var F=scopeFindings().filter(function(f){return f.category==="pricing_model";});
+  var out=[h("h1",{},"Compromissos"),lead("Savings Plans, reservas e Spot. Compre compromisso depois de remover ociosos e ajustar o dimensionamento; a base estável mostra o que roda on-demand sem parar há mais de 30 dias.")];
+  out.push(section("Cobertura e utilização","spcov",simpleTable([{label:"Conta",render:function(x){return accCell(x.a.id);}},{label:"Cobertura de SP",num:true,render:function(x){return pct((x.c.sp||{}).coverage_pct);}},{label:"Utilização de SP",num:true,render:function(x){return pct((x.c.sp||{}).utilization_pct);}},{label:"On-demand elegível por mês",num:true,render:function(x){return money((x.c.sp||{}).on_demand_cost);}},{label:"Utilização de RI",num:true,render:function(x){return pct((x.c.ri||{}).utilization_pct);}},{label:"Economia líquida atual",num:true,render:function(x){return money(((x.c.sp||{}).net_savings||0)+((x.c.ri||{}).net_savings||0));}}],C,{empty:"Cost Explorer indisponível nas contas do escopo."})));
+  var recs=[];C.forEach(function(x){(x.c.recommendations||[]).forEach(function(r){recs.push(Object.assign({acct:x.a.id},r));});});recs.sort(function(p,q){return (q.monthly_savings||0)-(p.monthly_savings||0);});
+  var act=[];C.forEach(function(x){(x.c.active||[]).forEach(function(r){act.push(Object.assign({acct:x.a.id},r));});});act.sort(function(p,q){return (p.days_left||0)-(q.days_left||0);});
+  out.push(h("div",{class:"cols"},section("Recomendações do Cost Explorer","sprec",simpleTable([{label:"Conta",render:function(r){return accCell(r.acct);}},{label:"Tipo",render:function(r){return h("div",{},r.type,h("div",{class:"d"},r.service));}},{label:"Por hora",num:true,render:function(r){return r.hourly_commitment!=null?money(r.hourly_commitment,2):"—";}},{label:"Economia",num:true,render:function(r){return money(r.monthly_savings);}}],recs,{empty:"Sem recomendação de compra."})),
+    section("Compromissos ativos","spact",simpleTable([{label:"Conta",render:function(r){return accCell(r.acct);}},{label:"Compromisso",render:function(r){return h("div",{},r.kind,h("div",{class:"d mono"},r.id));}},{label:"Fim",render:function(r){return dmy(r.end);}},{label:"Dias",num:true,render:function(r){return h("span",{class:r.days_left<=60?"up":""},num(r.days_left));}}],act,{empty:"Nenhum compromisso ativo."}))));
+  var st=[];C.forEach(function(x){var s=x.c.steady||{};(s.ec2||[]).forEach(function(g){st.push({acct:x.a.id,grp:g.owner,what:(g.ids||[]).length+"x "+g.type,age:g.min_age,monthly:g.monthly,region:g.region});});(s.rds||[]).forEach(function(g){st.push({acct:x.a.id,grp:"RDS "+g.id,what:(g["class"]||"")+(g.multi_az?" Multi-AZ":""),age:g.age,monthly:g.monthly,region:g.region});});(s.cache||[]).forEach(function(g){st.push({acct:x.a.id,grp:"ElastiCache "+(g.id||""),what:(g.count?g.count+"x ":"")+(g.type||g["class"]||""),age:g.age,monthly:g.monthly,region:g.region});});});
+  st.sort(function(p,q){return (q.monthly||0)-(p.monthly||0);});
+  out.push(section("Base estável on-demand","steady",simpleTable([{label:"Grupo",render:function(r){return h("div",{},h("div",{class:"t"},r.grp),h("div",{class:"d"},r.what+", "+r.region));}},{label:"Conta",render:function(r){return accCell(r.acct);}},{label:"No ar há",num:true,render:function(r){return r.age!=null?num(r.age)+" dias ou mais":"—";}},{label:"On-demand por mês",num:true,render:function(r){return money(r.monthly);}}],st.slice(0,30),{empty:"Nenhuma base estável on-demand identificada."})));
+  out.push(section("Ações de compromisso e Spot","related",relatedList(F,"commit")));
+  return out;}
+
+/* ============ Rede ============ */
+function vRede(){var accs=scopeAccounts();var cat={};var ut=[];accs.forEach(function(a){var c=cost(a.id);(c.data_transfer||[]).forEach(function(x){cat[x.category]=(cat[x.category]||0)+x.amount;});(c.usage_types||[]).forEach(function(x){if(x.category)ut.push(Object.assign({acct:a.id},x));});});
+  var tot=sum(Object.keys(cat),function(k){return cat[k];});var SP=spendLast(accs);var F=scopeFindings().filter(function(f){return f.category==="data_transfer";});
+  var out=[h("h1",{},"Transferência de dados"),lead(["Rede custou ",h("b",{},kmoney(tot))," em "+mlong(lastMonth())+(SP?", "+pct(tot/SP*100,1)+" do gasto":"")+". NAT processando tráfego para S3, DynamoDB e ECR e tráfego entre zonas são os casos mais comuns."])];
+  out.push(h("div",{class:"cols"},section("Por tipo de tráfego","dtcat",bars(Object.keys(cat).map(function(k){return {label:DT_L[k]||k,v:cat[k],txt:kmoney(cat[k])};}).sort(function(a,b){return b.v-a.v;}),{empty:"Sem custo de rede no escopo."})),
+    section("Usage types","dtut",simpleTable([{label:"Usage type",render:function(r){return h("div",{},h("span",{class:"mono"},r.usage_type),h("div",{class:"d"},accName(r.acct)));}},{label:"Volume",num:true,render:function(r){return r.quantity!=null?num(Math.round(r.quantity))+" "+(r.unit||""):"—";}},{label:"Custo",num:true,render:function(r){return money(r.amount);}}],ut.sort(function(p,q){return q.amount-p.amount;}).slice(0,15)))));
+  out.push(section("Ações de rede","related",relatedList(F,"dt")));
+  return out;}
+
+/* ============ Versões e EOL ============ */
+function vVersoes(){var all=scopeVersions();var q=S.vq.toLowerCase().trim();
+  var V=all.filter(function(v){var done=stOf(vkey(v)).st==="wait";if(!S.vDone&&done)return false;if(S.vst&&v.status!==S.vst)return false;if(!S.vst&&v.status==="STANDARD")return false;if(q&&[v.service,v.resource,v.component,v.current,v.target,v.account_alias,v.region].join(" ").toLowerCase().indexOf(q)<0)return false;return true;})
+    .sort(function(a,b){var x=VST.indexOf(a.status),y=VST.indexOf(b.status);if(x!==y)return x-y;return (a.days_left==null?9e9:a.days_left)-(b.days_left==null?9e9:b.days_left);});
+  var issues=all.filter(function(v){return v.status!=="STANDARD";});var ext=issues.filter(function(v){return v.status==="EXTENDED";});
+  var out=[h("h1",{},"Versões e EOL"),lead([pl(issues.length,"item fora do suporte padrão ou perto do fim","itens fora do suporte padrão ou perto do fim")+". Extended Support custa ",h("b",{},money(sum(ext,function(v){return v.extra_monthly_cost;}))+" por mês")," a mais."])];
+  var qi=h("input",{type:"search",placeholder:"Buscar serviço, recurso ou versão","aria-label":"Buscar versões",value:S.vq});var qt=null;qi.addEventListener("input",function(){clearTimeout(qt);qt=setTimeout(function(){S.vq=qi.value;renderKeep(qi);},220);});
+  var ss=h("select",{"aria-label":"Situação"},h("option",{value:""},"Situação: com pendência"));uniq(all.map(function(v){return v.status;})).sort(function(a,b){return VST.indexOf(a)-VST.indexOf(b);}).forEach(function(s){var o=h("option",{value:s},VST_L[s]||s);if(S.vst===s)o.selected=true;ss.appendChild(o);});ss.addEventListener("change",function(){S.vst=ss.value;render(true);});
+  var cb=h("input",{type:"checkbox"});cb.checked=S.vDone;cb.addEventListener("change",function(){S.vDone=cb.checked;render(true);});
+  out.push(h("div",{class:"filters"},qi,ss,h("label",{class:"ck-row",style:"margin:0"},cb,"mostrar as marcadas")));
+  var t=h("table",{},h("thead",{},h("tr",{},h("th",{class:"cb"},h("span",{class:"faint"},"Feito")),h("th",{},"Recurso"),h("th",{},"Situação"),h("th",{},"Atual"),h("th",{},"Alvo"),h("th",{},"Fim do padrão"),h("th",{},"Fim do estendido"),h("th",{class:"n"},"Custo extra"))));var tb=h("tbody",{});
+  V.forEach(function(v){var k=vkey(v);var s=stOf(k);var open=S.open.vers===k;var c=h("input",{type:"checkbox","aria-label":"Marcar versão como atualizada"});c.checked=s.st==="wait";c.disabled=v.status==="STANDARD";c.addEventListener("click",function(e){e.stopPropagation();});c.addEventListener("change",function(){markVersion(v,c.checked);});
+    var tr=h("tr",{class:"row"+(open?" open":"")+(s.st==="wait"?" done":""),tabindex:"0"},h("td",{class:"cb"},c),h("td",{},h("div",{class:"t"},v.service+" "+v.resource),h("div",{class:"d"},[v.component,accName(v.account_id),v.region].filter(Boolean).join(", "))),h("td",{},h("span",{class:"sev "+VST_SEV[v.status]},VST_L[v.status]||v.status),s.st==="wait"?h("div",{class:"st wait small"},"marcada, aguardando a coleta"):null),
+      h("td",{class:"mono"},v.current||"—"),h("td",{},v.target||"—"),h("td",{style:"white-space:nowrap"},dmy(v.end_standard)),h("td",{style:"white-space:nowrap"},dmy(v.end_extended)),h("td",{class:"n num"},v.extra_monthly_cost?money(v.extra_monthly_cost):h("span",{class:"faint"},"—")));
+    tr.addEventListener("click",function(){S.open.vers=open?null:k;render(true);});tb.appendChild(tr);
+    if(open){var rel=D.findings.filter(function(f){return f.account_id===v.account_id&&f.category==="lifecycle"&&(f.resources||[]).some(function(r){return r.id===v.resource||String(v.resource).indexOf(r.id)===0;});});
+      tb.appendChild(h("tr",{class:"detail"},h("td",{colspan:"8"},h("dl",{class:"dl"},h("dt",{},"Notas"),h("dd",{},v.notes||"—"),h("dt",{},"Fonte"),h("dd",{},VSRC_L[v.source]||v.source||"—",(v.sources||[]).map(function(u){return h("div",{},h("a",{href:u,target:"_blank",rel:"noopener"},u));})),h("dt",{},"Ação ligada"),h("dd",{},rel.length?rel.map(function(f){return h("div",{},h("a",{href:"#acoes",onclick:function(e){e.preventDefault();S.open.acoes=f.id;S.stF="todos";go("acoes");}},f.title));}):"—")))));}});
+  t.appendChild(tb);out.push(section(pl(V.length,"versão","versões")+" na lista","vers",V.length?h("div",{class:"tw"},t):h("p",{class:"empty"},"Nada com estes filtros.")));
+  var bs={};ext.forEach(function(v){bs[v.service]=(bs[v.service]||0)+(v.extra_monthly_cost||0);});
+  out.push(section("Extended Support por serviço","vcost",bars(Object.keys(bs).map(function(k){return {label:k,v:bs[k],txt:money(bs[k])+" por mês",color:"var(--crit)"};}).sort(function(a,b){return b.v-a.v;}),{empty:"Nenhum custo de Extended Support em aberto."})));
+  return out;}
+
+/* ============ Well-Architected ============ */
+function vWA(){var accs=scopeAccounts().filter(function(a){return D.well_architected[a.id];});var out=[h("h1",{},"Well-Architected")];
+  if(!accs.length){out.push(lead("Sem avaliação Well-Architected nas contas do escopo."));return out;}
+  var qs=Object.keys(WA_TITLES);function q(a,id){return ((D.well_architected[a.id]||{}).cost||[]).filter(function(x){return x.id===id;})[0]||null;}
+  var cnt={MEETS:0,PARTIAL:0,NOT_MEETS:0,NOT_EVALUATED:0};accs.forEach(function(a){qs.forEach(function(id){var x=q(a,id);cnt[x?x.status:"NOT_EVALUATED"]++;});});
+  out.push(lead("Pilar Otimização de Custos por conta. "+Object.keys(cnt).filter(function(k){return cnt[k];}).map(function(k){return WA_L[k].toLowerCase()+": "+cnt[k];}).join(", ")+". Clique numa linha para ver as notas e as ações ligadas."));
+  var t=h("table",{class:"matrix"},h("thead",{},h("tr",{},h("th",{},"Prática"),accs.map(function(a){return h("th",{},envTag(a.env),a.alias);}))));var tb=h("tbody",{});
+  qs.forEach(function(id){var open=S.open.wa===id;var tr=h("tr",{class:"row"+(open?" open":""),tabindex:"0"},h("td",{style:"white-space:normal"},h("b",{},id+" "),WA_TITLES[id]),accs.map(function(a){var x=q(a,id);var st=x?x.status:"NOT_EVALUATED";return h("td",{},h("span",{class:"dot "+WA_D[st]}),WA_L[st],x&&(x.findings||[]).length?h("div",{class:"faint small"},pl(x.findings.length,"ação ligada","ações ligadas")):null);}));
+    tr.addEventListener("click",function(){S.open.wa=open?null:id;render(true);});tb.appendChild(tr);
+    if(open)tb.appendChild(h("tr",{class:"detail"},h("td",{colspan:String(accs.length+1)},h("dl",{class:"dl"},accs.map(function(a){var x=q(a,id)||{};var fl=(x.findings||[]).map(function(fid){return D.findings.filter(function(f){return f.id===fid;})[0];}).filter(Boolean);
+      return [h("dt",{},a.alias),h("dd",{},h("p",{},x.notes||"Sem nota.",x.source==="ia"?h("span",{class:"faint small"}," (análise aprofundada)"):null),fl.slice(0,6).map(function(f){return h("div",{class:"small"},h("a",{href:"#acoes",onclick:function(e){e.preventDefault();S.open.acoes=f.id;S.stF="todos";go("acoes");}},f.title));}),fl.length>6?h("div",{class:"faint small"},"e mais "+(fl.length-6)):null)];})))));});
+  t.appendChild(tb);out.push(section("Otimização de Custos","wa",h("div",{class:"tw"},t)));
+  var other=[];accs.forEach(function(a){((D.well_architected[a.id]||{}).other_pillars||[]).forEach(function(p){other.push(Object.assign({acct:a.id},p));});});
+  out.push(section("Outros pilares","waother",simpleTable([{label:"Conta",render:function(r){return accCell(r.acct);}},{label:"Pilar",key:"pillar"},{label:"Situação",render:function(r){var st=r.status||"NOT_EVALUATED";return h("span",{},h("span",{class:"dot "+WA_D[st]}),WA_L[st]||st);}},{label:"Observação",render:function(r){return h("span",{class:"small"},r.notes||"");}}],other,{empty:"Sem observações de outros pilares."})));
+  return out;}
+
+/* ============ FinOps Framework ============ */
+function noAmp(x){return String(x==null?"":x).replace(/\s*&\s*/g," and ");}
+function vFinOps(){var accs=scopeAccounts().filter(function(a){return D.finops[a.id];});var out=[h("h1",{},"FinOps Framework")];
+  if(!accs.length){out.push(lead("Sem avaliação FinOps nas contas do escopo."));return out;}
+  out.push(lead("Fase por conta: "+accs.map(function(a){return a.alias+" em "+(PHASE_L[D.finops[a.id].phase]||D.finops[a.id].phase||"fase não avaliada");}).join(", ")+". Crawl é inicial e reativo, Walk tem processo definido em parte do parque e Run é automatizado e com metas."));
+  var caps=[];accs.forEach(function(a){(D.finops[a.id].capabilities||[]).forEach(function(c){var k=(c.domain||"")+"|"+c.capability;if(!caps.some(function(x){return x.k===k;}))caps.push({k:k,domain:c.domain||"",cap:c.capability});});});
+  function get(a,c){return (D.finops[a.id].capabilities||[]).filter(function(x){return x.capability===c.cap&&(x.domain||"")===c.domain;})[0];}
+  var t=h("table",{class:"matrix"},h("thead",{},h("tr",{},h("th",{},"Capacidade"),accs.map(function(a){return h("th",{},envTag(a.env),a.alias);}))));var tb=h("tbody",{});var lastDom=null;
+  caps.forEach(function(c){if(c.domain!==lastDom){lastDom=c.domain;tb.appendChild(h("tr",{class:"grp"},h("td",{colspan:String(accs.length+1)},noAmp(c.domain)||"Outros")));}
+    var open=S.open.finops===c.k;var tr=h("tr",{class:"row"+(open?" open":""),tabindex:"0"},h("td",{style:"white-space:normal"},noAmp(c.cap)),accs.map(function(a){var x=get(a,c);var m=x?x.maturity:"NOT_EVALUATED";return h("td",{},h("span",{class:"dot "+MAT_D[m]}),MAT_L[m]||m);}));
+    tr.addEventListener("click",function(){S.open.finops=open?null:c.k;render(true);});tb.appendChild(tr);
+    if(open)tb.appendChild(h("tr",{class:"detail"},h("td",{colspan:String(accs.length+1)},h("dl",{class:"dl"},accs.map(function(a){var x=get(a,c)||{};return [h("dt",{},a.alias),h("dd",{},x.notes||"Sem nota.")];})))));});
+  t.appendChild(tb);out.push(section("Capacidades","finops",h("div",{class:"tw"},t)));
+  return out;}
+
+/* ============ Cobertura e método ============ */
+function vCobertura(){var accs=scopeAccounts();var out=[h("h1",{},"Cobertura e método"),lead("O que foi lido, quais ferramentas da AWS estavam disponíveis, o que ficou de fora e como os números foram calculados.")];
+  var sums=[];if(D.summaries._global)sums.push(["Parque",D.summaries._global]);accs.forEach(function(a){if(D.summaries[a.id])sums.push([a.alias,D.summaries[a.id]]);});
+  if(sums.length)out.push(section("Resumo da análise","summary",sums.map(function(s){var d=h("details",{class:"sec"},h("summary",{},s[0]),md(s[1]));return d;})));
+  out.push(section("Contas analisadas","accs",simpleTable([{label:"Conta",render:function(a){return h("div",{},accCell(a.id),h("div",{class:"d mono"},a.id));}},{label:"Perfil",render:function(a){return h("span",{class:"mono small"},a.profile||"—");}},{label:"Regiões",render:function(a){return h("span",{class:"small"},(a.regions||[]).join(", "));}},{label:"Coleta",render:function(a){return dmy(a.collected_at);}},{label:"Chamadas",num:true,render:function(a){var c=a.calls||{};return h("span",{},num(c.ok||0),c.failed?h("div",{class:"up small"},num(c.failed)+" falhas"):null);}},{label:"Análise aprofundada",render:function(a){return a.ai_stage?"sim":h("span",{class:"faint"},"não");}}],accs)));
+  var TL={cost_explorer:"Cost Explorer",compute_optimizer:"Compute Optimizer",cost_optimization_hub:"Cost Optimization Hub",trusted_advisor:"Trusted Advisor",budgets:"Budgets",well_architected_tool:"Well-Architected Tool",aws_health:"AWS Health"};
+  var tools=uniq([].concat.apply([],accs.map(function(a){return Object.keys(a.tools||{});})));function okv(v){return /^(ok|ativo)/i.test(String(v||""));}
+  out.push(section("Ferramentas nativas","tools",h("div",{class:"tw"},h("table",{class:"matrix"},h("thead",{},h("tr",{},h("th",{},"Ferramenta"),accs.map(function(a){return h("th",{},envTag(a.env),a.alias);}))),h("tbody",{},tools.map(function(k){return h("tr",{},h("td",{},TL[k]||k),accs.map(function(a){var v=(a.tools||{})[k];return h("td",{class:"small"},h("span",{class:"dot "+(v==null?"":okv(v)?"ok":"part")}),v||"—");}));}))))));
+  var gaps=[];accs.forEach(function(a){((D.coverage[a.id]||{}).gaps||[]).forEach(function(g){gaps.push(Object.assign({acct:a.id},g));});});
+  out.push(section("Lacunas de cobertura","gaps",simpleTable([{label:"Conta",render:function(r){return accCell(r.acct);}},{label:"Leitura",render:function(r){return h("span",{class:"mono small"},r.service+":"+r.operation);}},{label:"Motivo",render:function(r){return ({access_denied:"acesso negado",not_enabled:"não habilitado",error:"erro"}[r.kind]||r.kind)+(r.code?" ("+r.code+")":"");}},{label:"Regiões",render:function(r){return h("span",{class:"small"},(r.regions||[]).join(", "));}}],gaps,{empty:"Nenhuma lacuna: todas as leituras funcionaram."})));
+  var inv=D.inventory.filter(function(x){return accIn(x.account_id);});var keys=uniq(inv.map(function(x){return x.service+"|"+x.type;})).sort();var iq=S.iq.toLowerCase();
+  var iqi=h("input",{type:"search",placeholder:"Filtrar serviço ou tipo","aria-label":"Filtrar inventário",value:S.iq});var it=null;iqi.addEventListener("input",function(){clearTimeout(it);it=setTimeout(function(){S.iq=iqi.value;renderKeep(iqi);},220);});
+  out.push(section("Recursos encontrados","inv",[h("div",{class:"filters"},iqi),h("div",{class:"tw"},h("table",{class:"matrix"},h("thead",{},h("tr",{},h("th",{},"Serviço"),h("th",{},"Tipo"),accs.map(function(a){return h("th",{class:"n"},a.alias);}),h("th",{class:"n"},"Total"))),
+    h("tbody",{},keys.filter(function(k){return !iq||k.toLowerCase().indexOf(iq)>=0;}).map(function(k){var p=k.split("|");var tot=0;return h("tr",{},h("td",{},p[0]),h("td",{},p[1]),accs.map(function(a){var n=sum(inv.filter(function(x){return x.account_id===a.id&&x.service+"|"+x.type===k;}),function(x){return x.count;});tot+=n;return h("td",{class:"n num"},n?num(n):"");}),h("td",{class:"n num"},h("b",{},num(tot))));}))))]));
+  var th=D.thresholds||[1000,300,50];
+  out.push(section("Método","method",md([
+    "### Coleta, somente leitura",
+    "- Uma conta por execução, com a identidade confirmada (`sts get-caller-identity`). Só chamadas Describe, List, Get e BatchGet; nada é criado, alterado, parado ou excluído.",
+    "- Valores de segredos, parâmetros criptografados, objetos do S3 e itens de bancos não são lidos.",
+    "- Fontes: APIs de inventário, Cost Explorer (custo, uso, previsão, cobertura e recomendações), Compute Optimizer, Cost Optimization Hub, Trusted Advisor, Budgets, AWS Health, Well-Architected Tool, CloudWatch e Container Insights (14 dias) e Tagging API.",
+    "### Cálculo",
+    "- Economia: valor do Cost Explorer ou do Compute Optimizer quando existe; senão, preço de referência da skill (on-demand, Linux, por região) vezes a quantidade. A base usada aparece em cada ação.",
+    "- Cada recurso conta uma vez no total. Ações sobre o mesmo recurso aparecem com * e não somam.",
+    "- Criticidade: o maior valor entre o peso da economia (crítica acima de US$ "+num(th[0])+" por mês, alta acima de US$ "+num(th[1])+", média acima de US$ "+num(th[2])+") e o risco técnico.",
+    "- Via de execução: IaC ou pipeline, GMUD (produção) ou Manual. Os comandos em Como aplicar são para a equipe rodar.",
+    "### Histórico e confirmação",
+    "- O histórico (historico/ledger.json) registra cada item entre coletas. Item que some porque o recurso foi removido ou a configuração mudou vira confirmado, com a economia estimada. Item que volta vira reaberto.",
+    "- Marcar como feito no relatório deixa o item aguardando a coleta. A marcação chega ao histórico pelo HTML salvo ou pelo arquivo exportado em Histórico.",
+    "### Limites",
+    "- Preços de referência não incluem descontos privados nem impostos. Confirme valores grandes no AWS Pricing Calculator.",
+    "- Métricas de 14 dias não pegam sazonalidade mensal ou anual.",
+    "- O que aparece em Lacunas de cobertura não foi avaliado.",
+    "","Gerado por "+(D.generated_by||"aws-finops-audit")+" em "+dmy(D.generated_at)+", template "+TEMPLATE_VERSION+(D.template_sha256?", sha256 "+String(D.template_sha256).slice(0,12):"")+"."].join("\n"))));
+  return out;}
+
+/* ============ Orçamento e câmbio ============ */
+function numIn(val,dec,label,onChange){var fmt=function(v){return v===""||v==null||isNaN(v)?"":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec});};
+  var el=h("input",{class:"in amt",type:"text",inputmode:"decimal",value:fmt(val),"aria-label":label});
+  function parse(){var raw=el.value.replace(/\./g,"").replace(",",".").replace(/[^0-9.]/g,"");return raw===""?"":Number(raw);}
+  el.addEventListener("input",function(){onChange(parse());});el.addEventListener("blur",function(){el.value=fmt(parse());});return el;}
+function cfgFile(x){var o={cambio:{reais_por_dolar:x.rate,origem:x.rateLabel||"",vale_a_partir_de:x.rateFrom||null},produtos:x.products.map(function(p){var r={nome:p.name,contas:p.accounts,orcamento_mensal:{moeda:p.budget.cur,valor:Number(p.budget.value)}};
+  if(p.split){r.divisao_por_conta={};p.accounts.forEach(function(id){if(p.split[id]!==""&&p.split[id]!=null)r.divisao_por_conta[id]=Number(p.split[id]);});}return r;})};
+  if(x.savingsGoal&&x.savingsGoal.value)o.meta_economia={moeda:x.savingsGoal.cur||"USD",valor_mensal:Number(x.savingsGoal.value),prazo:x.savingsGoal.by||null};
+  if(x.goals&&Object.keys(x.goals).length)o.metas=x.goals;return o;}
+function vAjustes(){if(!S.draft)S.draft=JSON.parse(JSON.stringify(CFG));var d=S.draft;d.products=d.products||[];d.savingsGoal=d.savingsGoal||{cur:"USD",value:"",by:""};
+  var out=[h("h1",{},"Orçamento e câmbio"),lead("Valores usados em todas as páginas. Na skill eles ficam em config/orcamento.json, no repositório do histórico, e valem para todas as coletas. O que você salvar aqui fica gravado neste arquivo até o orcamento.json ser exportado e versionado.")];
+  out.push(h("p",{class:"banner cfg"},ST.cfg?"Alterado neste arquivo por "+(ST.cfg.by||"sem nome")+" em "+dmy(ST.cfg.at)+". Exporte o orcamento.json para levar ao repositório.":(D.config&&D.config.source?"Valores do repositório: "+D.config.source+".":"Nenhum orcamento.json no build. Preencha abaixo e exporte o arquivo para config/orcamento.json.")));
+  var status=h("div",{class:"form-status"}),pre=h("pre",{}),saveB=h("button",{class:"btn primary",type:"button"},"Salvar ajustes");
+  function errors(){var e=[];if(!(d.rate>0))e.push("Informe a taxa de câmbio.");d.products.forEach(function(p){if(!String(p.name||"").trim())e.push("Um produto está sem nome.");if(!p.accounts.length)e.push((p.name||"Produto")+": escolha ao menos uma conta.");if(!(Number(p.budget.value)>0))e.push((p.name||"Produto")+": informe o orçamento mensal.");
+      if(p.split){var t=sum(p.accounts,function(id){return Number(p.split[id])||0;});if(t>Number(p.budget.value)+0.5)e.push(p.name+": a divisão por conta passa do orçamento em "+inCur(t-Number(p.budget.value),p.budget.cur)+".");}});return e;}
+  function same(){var a=JSON.parse(JSON.stringify(d)),b=JSON.parse(JSON.stringify(CFG));delete a.at;delete a.by;delete b.at;delete b.by;if(b.savingsGoal==null)b.savingsGoal={cur:"USD",value:"",by:""};return JSON.stringify(a)===JSON.stringify(b);}
+  function refresh(){var e=errors();status.innerHTML="";var changed=!same();
+    if(e.length)e.forEach(function(x){status.appendChild(h("div",{class:"up small"},x));});else status.appendChild(h("div",{class:"small muted"},changed?"Alterações ainda não salvas.":"Nada alterado."));
+    saveB.disabled=!!e.length||!changed;pre.textContent=JSON.stringify(cfgFile(d),null,2);
+    document.querySelectorAll("[data-split-sum]").forEach(function(el){var p=d.products[+el.getAttribute("data-split-sum")];if(!p||!p.split)return;var t=sum(p.accounts,function(id){return Number(p.split[id])||0;}),b=Number(p.budget.value)||0;el.textContent=t===b?"A divisão fecha com o orçamento.":t<b?"Faltam "+inCur(b-t,p.budget.cur)+" para fechar com o orçamento.":"Passa "+inCur(t-b,p.budget.cur)+" do orçamento.";el.className="small "+(t>b?"up":t===b?"save":"muted");});
+    var pv=document.getElementById("ratePrev");if(pv)pv.textContent=d.rate>0?"US$ 1.000 = R$ "+nfmt(1000*d.rate,2):"";}
+  function field(label,ctrl,hint){return h("label",{class:"fld"},h("span",{class:"fl"},label),ctrl,hint?h("span",{class:"fh"},hint):null);}
+  var me=h("input",{class:"in",type:"text",value:user(),maxlength:"60","aria-label":"Seu nome"});me.addEventListener("change",function(){store.set("aws-finops-audit:user",me.value.trim());buildFoot();toast("Nome guardado neste navegador.");});
+  out.push(section("Seu nome nas marcações","me",field("Nome",me,"guardado só neste navegador")));
+  var rt=numIn(d.rate,2,"Reais por dólar",function(v){d.rate=v||0;refresh();});
+  var rl=h("input",{class:"in wide",type:"text",value:d.rateLabel||""});rl.addEventListener("input",function(){d.rateLabel=rl.value;refresh();});
+  var rf=h("input",{class:"in",type:"date",value:d.rateFrom||""});rf.addEventListener("input",function(){d.rateFrom=rf.value;refresh();});
+  out.push(section("Câmbio","rate",h("div",{class:"form"},field("Reais por dólar",rt,h("span",{id:"ratePrev"})),field("Origem da taxa",rl),field("Vale a partir de",rf))));
+  var used={};d.products.forEach(function(p,pi){p.accounts.forEach(function(id){used[id]=pi;});});var plist=h("div",{});
+  d.products.forEach(function(p,pi){var blk=h("div",{class:"prod"});
+    var nm=h("input",{class:"in wide",type:"text",value:p.name||"","aria-label":"Nome do produto"});nm.addEventListener("input",function(){p.name=nm.value;refresh();});
+    var bv=numIn(p.budget.value,0,"Orçamento mensal",function(v){p.budget.value=v;refresh();});
+    var bc=h("select",{class:"in","aria-label":"Moeda do orçamento"},h("option",{value:"BRL"},"R$"),h("option",{value:"USD"},"US$"));bc.value=p.budget.cur;bc.addEventListener("change",function(){p.budget.cur=bc.value;render(true);});
+    var eq=h("span",{class:"fh"},Number(p.budget.value)>0&&d.rate>0?(p.budget.cur==="BRL"?"equivale a US$ "+nfmt(p.budget.value/d.rate):"equivale a R$ "+nfmt(p.budget.value*d.rate))+" pela taxa acima":"");
+    var accs=h("div",{class:"acc-list"});
+    D.accounts.forEach(function(a){var other=used[a.id]!=null&&used[a.id]!==pi;var cb=h("input",{type:"checkbox"});cb.checked=p.accounts.indexOf(a.id)>=0;cb.disabled=other;
+      cb.addEventListener("change",function(){if(cb.checked)p.accounts.push(a.id);else{p.accounts=p.accounts.filter(function(x){return x!==a.id;});if(p.split)delete p.split[a.id];}render(true);});
+      accs.appendChild(h("label",{class:"acc"+(other?" off":"")},cb,envTag(a.env),h("span",{},a.alias),h("span",{class:"faint mono"},a.id),other?h("span",{class:"faint small"},"em "+d.products[used[a.id]].name):null));});
+    p.accounts.filter(function(id){return !ACC[id];}).forEach(function(id){accs.appendChild(h("div",{class:"acc"},h("button",{class:"btn sm",type:"button",onclick:function(){p.accounts=p.accounts.filter(function(x){return x!==id;});render(true);}},"Remover"),h("span",{class:"mono"},id),h("span",{class:"faint small"},"fora desta coleta: entra no orçamento, mas o gasto só aparece quando a conta for coletada")));});
+    var nid=h("input",{class:"in",type:"text",placeholder:"ID de outra conta, 12 dígitos",maxlength:"12",inputmode:"numeric","aria-label":"ID de outra conta"});
+    var addB=h("button",{class:"btn sm",type:"button",onclick:function(){var v=nid.value.trim();if(!/^\d{12}$/.test(v)){toast("O ID da conta tem 12 dígitos.");return;}if(used[v]!=null){toast("Essa conta já está em "+d.products[used[v]].name+".");return;}p.accounts.push(v);render(true);}},"Adicionar conta");
+    var spl=h("input",{type:"checkbox"});spl.checked=!!p.split;spl.addEventListener("change",function(){p.split=spl.checked?{}:null;render(true);});
+    var splitBox=null;if(p.split){splitBox=h("div",{class:"split"},p.accounts.map(function(id){var a=ACC[id];var inp=numIn(p.split[id]==null?"":p.split[id],0,"Parte da conta "+id,function(v){p.split[id]=v;refresh();});
+      return h("label",{class:"fld row"},h("span",{class:"fl"},a?h("span",{},envTag(a.env),a.alias):h("span",{class:"mono"},id)),h("span",{class:"cur-in"},curP(p.budget.cur),inp));}),h("div",{"data-split-sum":String(pi)}));}
+    add(blk,[h("div",{class:"prod-head"},field("Nome do produto",nm),h("button",{class:"btn quiet",type:"button",onclick:function(){d.products.splice(pi,1);render(true);}},"Remover produto")),
+      h("div",{class:"form"},field("Orçamento mensal",h("span",{class:"cur-in"},bc,bv),eq)),
+      h("div",{class:"fl",style:"margin:14px 0 6px"},"Contas do produto"),accs,h("div",{class:"add-acc"},nid,addB),
+      h("label",{class:"ck-row"},spl,"Dividir o orçamento entre as contas"," ",help("split")),splitBox]);
+    plist.appendChild(blk);});
+  out.push(section("Produtos","prods",[d.products.length?plist:h("p",{class:"empty"},"Nenhum produto. Um produto junta as contas que dividem um orçamento."),h("button",{class:"btn",type:"button",onclick:function(){d.products.push({id:"p"+Date.now().toString(36),name:"Novo produto",accounts:[],budget:{cur:"BRL",value:""},split:null});render(true);}},"Adicionar produto")]));
+  var gv=numIn(d.savingsGoal.value,0,"Meta de economia mensal",function(v){d.savingsGoal.value=v;refresh();});var gc=h("select",{class:"in","aria-label":"Moeda da meta"},h("option",{value:"USD"},"US$"),h("option",{value:"BRL"},"R$"));gc.value=d.savingsGoal.cur||"USD";gc.addEventListener("change",function(){d.savingsGoal.cur=gc.value;refresh();});
+  var gb=h("input",{class:"in",type:"date",value:d.savingsGoal.by||""});gb.addEventListener("input",function(){d.savingsGoal.by=gb.value;refresh();});
+  out.push(section("Meta de economia","goal",h("div",{class:"form"},field("Economia mensal confirmada",h("span",{class:"cur-in"},gc,gv)),field("Até",gb))));
+  var lm=lastMonth();
+  var cmpRows=d.products.map(function(p){var n=sum(p.accounts,function(id){return cost(id).last_month_total;});var B=d.rate>0?(p.budget.cur==="USD"?Number(p.budget.value)||0:(Number(p.budget.value)||0)/d.rate):0;
+    return h("tr",{},h("td",{},p.name||"sem nome"),h("td",{class:"n num"},String(p.accounts.length)),h("td",{class:"n num"},"R$ "+nfmt(B*d.rate)),h("td",{class:"n num"},"US$ "+nfmt(B)),h("td",{class:"n num"},"US$ "+nfmt(n)),h("td",{class:"n num "+(n>B?"up":"save")},B?pct(n/B*100,1):"—"));});
+  if(d.products.length)out.push(section("Como fica","cmp",h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Produto"),h("th",{class:"n"},"Contas"),h("th",{class:"n"},"Orçamento em reais"),h("th",{class:"n"},"Em dólar"),h("th",{class:"n"},"Gasto em "+mlong(lm)),h("th",{class:"n"},"Do orçamento"))),h("tbody",{},cmpRows))),"com os valores ainda não salvos"));
+  saveB.addEventListener("click",function(){if(saveB.disabled)return;d.at=nowISO();d.by=user()||"sem nome";CFG=JSON.parse(JSON.stringify(d));ST.cfg=JSON.parse(JSON.stringify(d));S.draft=null;if(S.prod&&!CFG.products.some(function(p){return p.id===S.prod;}))S.prod="";
+    METAS=CFG.goals||METAS;touch();toast("Ajustes guardados. Grave o arquivo com Salvar e exporte o orcamento.json para o repositório.");render(true);});
+  out.push(h("div",{class:"form-actions"},saveB,h("button",{class:"btn",type:"button",onclick:function(){S.draft=null;render(true);toast("Alterações descartadas.");}},"Descartar alterações"),
+    h("button",{class:"btn",type:"button",onclick:function(){var ok=downloadBlob("orcamento.json",JSON.stringify(cfgFile(CFG),null,2),"application/json");toast(ok?"Arquivo orcamento.json gerado com os valores salvos.":"Este visualizador bloqueou o download.");}},"Exportar orcamento.json"),
+    ST.cfg?h("button",{class:"btn quiet",type:"button",onclick:function(){ST.cfg=null;loadCfg();S.draft=null;touch();render(true);toast("Voltou para os valores do repositório.");}},"Voltar aos valores do repositório"):null,status));
+  if(CFG.goals&&Object.keys(CFG.goals).length)out.push(section("Metas dos indicadores","kpis",simpleTable([{label:"Indicador",key:"k"},{label:"Meta",key:"v"}],Object.keys(CFG.goals).map(function(k){return {k:k.replace(/_/g," "),v:String(CFG.goals[k])};})),"editadas direto no orcamento.json"));
+  out.push(section("Arquivo de configuração","cfgjson",h("details",{class:"json"},h("summary",{},"Ver o conteúdo de config/orcamento.json"),pre)));
+  setTimeout(refresh,0);return out;}
+
+/* ============ Navegação e montagem ============ */
+var VIEWS=[["Agir",[["resumo","Resumo",vResumo],["acoes","Ações",vAcoes]]],
+  ["Acompanhar",[["semana","Semana",vSemana],["mes","Fechamento do mês",vMes],["historico","Histórico",vHist]]],
+  ["Entender",[["custos","Custos",vCustos],["alocacao","Alocação",vAloc],["tags","Tags",vTags],["jornada","Jornada",vJornada],["eks","EKS e ECS",vEks],["compromissos","Compromissos",vCompromissos],["rede","Transferência de dados",vRede],["versoes","Versões e EOL",vVersoes]]],
+  ["Referência",[["wa","Well-Architected",vWA],["finops","FinOps Framework",vFinOps],["cobertura","Cobertura e método",vCobertura]]],
+  ["Configuração",[["ajustes","Orçamento e câmbio",vAjustes]]]];
+var FN={};VIEWS.forEach(function(g){g[1].forEach(function(v){FN[v[0]]=v[2];});});
+function go(v){if(v!=="ajustes")S.draft=null;S.view=v;try{history.replaceState(null,"","#"+v);}catch(e){}render();window.scrollTo(0,0);}
+function buildNav(){var nav=document.getElementById("nav");nav.innerHTML="";var F=scopeFindings();var cnt={acoes:F.filter(fopen).length,historico:F.filter(fwait).length||null,versoes:scopeVersions().filter(function(v){return v.status!=="STANDARD"&&stOf(vkey(v)).st!=="wait";}).length||null};
+  VIEWS.forEach(function(g){var grp=h("div",{class:"nav-group"},h("div",{},g[0]));g[1].forEach(function(v){var a=h("a",{href:"#"+v[0],"aria-current":S.view===v[0]?"page":null},h("span",{},v[1]),cnt[v[0]]?h("span",{class:"c"},String(cnt[v[0]])):null);a.addEventListener("click",function(e){e.preventDefault();go(v[0]);});grp.appendChild(a);});nav.appendChild(grp);});}
+function buildFoot(){document.getElementById("whoLine").textContent=user()?"Marcando como "+user()+".":"";document.getElementById("genLine").textContent="Gerado em "+dmy(D.generated_at)+".";document.getElementById("themeBtn").textContent=theme==="dark"?"Tema claro":"Tema escuro";}
+function buildTop(){var accs=scopeAccounts();var dates=uniq(D.accounts.map(function(a){return String(a.collected_at||"").slice(0,10);})).sort();
+  document.getElementById("run").textContent="Coleta de "+(dates.length?dmy(dates[dates.length-1]):"—")+" em "+pl(D.accounts.length,"conta","contas")+"."+(S.cur==="BRL"&&CFG.rate?" Reais a R$ "+nfmt(CFG.rate,2)+" por dólar.":"");
+  var cc=document.getElementById("curCtl");cc.innerHTML="";cc.hidden=!CFG.rate;[["USD","US$"],["BRL","R$"]].forEach(function(o){cc.appendChild(h("button",{type:"button","aria-pressed":S.cur===o[0]?"true":"false",title:o[0]==="BRL"?"Valores em reais pela taxa de R$ "+nfmt(CFG.rate||0,2)+" por dólar"+(CFG.rateLabel?", "+CFG.rateLabel:""):"Valores em dólar, como a AWS informa",onclick:function(){S.cur=o[0];store.set("aws-finops-audit:cur",S.cur);render(true);}},o[1]));});
+  var fp=document.getElementById("fProd");fp.innerHTML="";fp.hidden=CFG.products.length<2;fp.appendChild(h("option",{value:""},"Todos os produtos"));CFG.products.forEach(function(p){var o=h("option",{value:p.id},p.name);if(S.prod===p.id)o.selected=true;fp.appendChild(o);});
+  var fa=document.getElementById("fAcc");fa.innerHTML="";fa.appendChild(h("option",{value:""},"Todas as contas"));D.accounts.slice().sort(function(a,b){return (ENV_ORD[a.env]||9)-(ENV_ORD[b.env]||9);}).forEach(function(a){var o=h("option",{value:a.id},a.env+" "+a.alias);if(S.acc===a.id)o.selected=true;fa.appendChild(o);});
+  var fs=document.getElementById("fSquad");var sq=squads();fs.hidden=!sq.length;fs.innerHTML="";fs.appendChild(h("option",{value:""},"Todas as "+OWNER_KEY+"s"));sq.forEach(function(q){var o=h("option",{value:q},q);if(S.squad===q)o.selected=true;fs.appendChild(o);});
+  document.getElementById("brandT").textContent=D.title||"FinOps AWS";document.getElementById("brandS").textContent=D.subtitle||(CFG.products.length===1?CFG.products[0].name:CFG.products.length?pl(CFG.products.length,"produto","produtos"):"");
+  document.title=(D.title||"FinOps AWS")+(D.subtitle?", "+D.subtitle:"");buildFoot();refreshSave();}
+document.getElementById("fAcc").addEventListener("change",function(e){S.acc=e.target.value;render(true);});
+document.getElementById("fProd").addEventListener("change",function(e){S.prod=e.target.value;render(true);});
+document.getElementById("fSquad").addEventListener("change",function(e){S.squad=e.target.value;store.set("aws-finops-audit:squad",S.squad);render(true);});
+document.getElementById("themeBtn").addEventListener("click",function(){theme=theme==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",theme);store.set("aws-finops-audit:theme",theme);render(true);});
+document.getElementById("saveBtn").addEventListener("click",function(){if(FRAMED){downloadHTML(buildHTML());return;}saveToFile(false);});
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();saveToFile(false);}});
+var view=document.getElementById("view");
+function render(keep){var y=window.scrollY;DRAW.length=0;pop.classList.remove("on");if(S.squad&&squads().indexOf(S.squad)<0)S.squad="";buildNav();buildTop();view.innerHTML="";var fn=FN[S.view]||vResumo;var nodes;
+  try{nodes=fn();}catch(err){nodes=[h("h1",{},"Erro ao montar a página"),h("p",{class:"lead"},String(err&&err.message||err)),h("p",{class:"faint small"},"Os dados deste relatório não seguem o contrato esperado pelo template "+TEMPLATE_VERSION+".")];if(window.console)console.error(err);}
+  add(view,nodes);DRAW.forEach(function(f){f();});if(keep)window.scrollTo(0,y);}
+function renderKeep(input){var pos=input.selectionStart,lbl=input.getAttribute("aria-label");render(true);var n=view.querySelector("input[aria-label='"+lbl+"']");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}}
+var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){DRAW.forEach(function(f){f();});},120);});
+(function(){var t=(location.hash||"").slice(1);if(FN[t])S.view=t;})();
+window.addEventListener("hashchange",function(){var t=(location.hash||"").slice(1);if(FN[t]&&t!==S.view){S.view=t;render();}});
+render();
+})();
+</script>
+</body>
+</html>
